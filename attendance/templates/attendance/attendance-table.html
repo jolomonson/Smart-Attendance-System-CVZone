@@ -1,0 +1,284 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+	<meta name="description" content="Smarthr - Bootstrap Admin Template">
+	<meta name="keywords" content="admin, estimates, bootstrap, business, html5, responsive, Projects">
+	<meta name="author" content="Dreams technologies - Bootstrap Admin Template">
+	<meta name="robots" content="noindex, nofollow">
+	<title>SAS | Attendance Table</title>
+
+    {% include 'base/includes/head.html' %}
+</head>
+
+<body>
+
+	<!-- Main Wrapper -->
+	<div class="main-wrapper">
+
+		{% include 'base/includes/navbar.html' %}
+
+		<!-- Page Wrapper -->
+		<div class="page-wrapper">
+			<div class="content">
+
+				<!-- Breadcrumb -->
+				<div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
+					<div class="my-auto mb-2">
+						<h2 class="mb-1">Attendance Table</h2>
+		
+					</div>
+					<div class="d-flex my-xl-auto right-content align-items-center flex-wrap ">
+						<div class="ms-2 head-icons">
+							<a href="javascript:void(0);" class="" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Collapse" id="collapse-header">
+								<i class="ti ti-chevrons-up"></i>
+							</a>
+						</div>
+					</div>
+				</div>
+				<!-- /Breadcrumb -->
+
+				<div class="row g-4 align-items-stretch">
+					<!-- Welcome Card -->
+					<div class="col-xl-3 col-lg-4 d-flex">
+						<div class="card flex-fill text-center p-3 shadow-sm">
+							<div class="card-body">
+								<h6 class="text-muted mb-2">Welcome, {{ user.username }}</h6>
+								<h5 class="fw-semibold">{{ current_time }}</h5>
+								<p class="mb-3 text-muted">{{ current_date }}</p>
+				
+								<div class="attendance-circle-progress mx-auto my-3" data-value="85">
+									<span class="progress-left"><span class="progress-bar border-success"></span></span>
+									<span class="progress-right"><span class="progress-bar border-success"></span></span>
+									<div class="avatar avatar-xxl avatar-rounded shadow">
+										{% if user.face_image %}
+											<img src="{{ user.face_image.url }}" alt="User Image">
+										{% elif user.captured_image %}
+											<img src="{{ user.captured_image.url }}" alt="User Image">
+										{% else %}
+											<img src="{% static 'img/default-profile.jpg' %}" alt="Default Image">
+										{% endif %}
+									</div>
+								</div>
+				
+								<p class="fw-medium mb-2">
+									<i class="ti ti-door-enter text-primary me-1"></i> First Arrival: <strong>{{ earliest_arrival }}</strong>
+								</p>
+								<p class="fw-medium">
+									<i class="ti ti-clock-hour-4 text-success me-1"></i> Avg Arrival: <strong>{{ average_arrival_time }}</strong>
+								</p>
+							</div>
+						</div>
+					</div>
+				
+					<!-- Attendance Metrics -->
+					<div class="col-xl-9 col-lg-11 d-flex">
+						<div class="row flex-fill g-3">
+							{% comment "Reusable card block for metrics" %}
+							{% macro metric_card(color, icon, value, label) %}
+							<div class="col-xl-3 col-md-6">
+								<div class="card shadow-sm h-100">
+									<div class="card-body d-flex align-items-center">
+										<span class="avatar avatar-sm me-3 bg-{{ color }}">
+											<i class="ti {{ icon }}"></i>
+										</span>
+										<div>
+											<h4 class="mb-1">{{ value }}</h4>
+											<p class="mb-0 text-muted small">{{ label }}</p>
+										</div>
+									</div>
+								</div>
+							</div>
+							{% endmacro %}
+							{% endcomment %}
+				
+							<!-- Individual cards -->
+							<div class="col-xl-3 col-md-6">
+								<div class="card shadow-sm h-100">
+									<div class="card-body d-flex align-items-center">
+										<span class="avatar avatar-sm me-3 bg-success"><i class="ti ti-user-check"></i></span>
+										<div>
+											<h4 class="mb-1">{{ attendance_today }}</h4>
+											<p class="mb-0 text-muted small">Total Attendance Today</p>
+										</div>
+									</div>
+								</div>
+							</div>
+				
+							<div class="col-xl-3 col-md-6">
+								<div class="card shadow-sm h-100">
+									<div class="card-body d-flex align-items-center">
+										<span class="avatar avatar-sm me-3 bg-primary"><i class="ti ti-trending-up"></i></span>
+										<div>
+											<h4 class="mb-1">{{ weekly_growth }}%</h4>
+											<p class="mb-0 text-muted small">Growth Since Last Week</p>
+										</div>
+									</div>
+								</div>
+							</div>
+				
+							<div class="col-xl-3 col-md-6">
+								<div class="card shadow-sm h-100">
+									<div class="card-body d-flex align-items-center">
+										<span class="avatar avatar-sm me-3 bg-info"><i class="ti ti-chart-bar"></i></span>
+										<div>
+											<h4 class="mb-1">{{ monthly_growth }}%</h4>
+											<p class="mb-0 text-muted small">Growth Since Last Month</p>
+										</div>
+									</div>
+								</div>
+							</div>
+				
+							<div class="col-xl-3 col-md-6">
+								<div class="card shadow-sm h-100">
+									<div class="card-body d-flex align-items-center">
+										<span class="avatar avatar-sm me-3 bg-dark"><i class="ti ti-users"></i></span>
+										<div>
+											<h4 class="mb-1">{{ unique_members_month }}</h4>
+											<p class="mb-0 text-muted small">Unique Attendees This Month</p>
+										</div>
+									</div>
+								</div>
+							</div>
+				
+							<div class="col-xl-3 col-md-6">
+								<div class="card shadow-sm h-100">
+									<div class="card-body d-flex align-items-center">
+										<span class="avatar avatar-sm me-3 bg-pink"><i class="ti ti-mood-smile"></i></span>
+										<div>
+											<h4 class="mb-1">{{ top_emotion }}</h4>
+											<p class="mb-0 text-muted small">Most Common Emotion Today</p>
+										</div>
+									</div>
+								</div>
+							</div>
+				
+							<!-- NEW: Weekly Avg Emotion -->
+							<div class="col-xl-3 col-md-6">
+								<div class="card shadow-sm h-100">
+									<div class="card-body d-flex align-items-center">
+										<span class="avatar avatar-sm me-3 bg-purple"><i class="ti ti-mood-happy"></i></span>
+										<div>
+											<h4 class="mb-1">{{ average_weekly_emotion }}</h4>
+											<p class="mb-0 text-muted small">Average Weekly Emotion</p>
+										</div>
+									</div>
+								</div>
+							</div>
+				
+							<div class="col-xl-3 col-md-6">
+								<div class="card shadow-sm h-100">
+									<div class="card-body d-flex align-items-center">
+										<span class="avatar avatar-sm me-3 bg-warning"><i class="ti ti-check"></i></span>
+										<div>
+											<h4 class="mb-1">{{ recognition_accuracy }}%</h4>
+											<p class="mb-0 text-muted small">Recognition Accuracy</p>
+										</div>
+									</div>
+								</div>
+							</div>
+				
+							<div class="col-xl-3 col-md-6">
+								<div class="card shadow-sm h-100">
+									<div class="card-body d-flex align-items-center">
+										<span class="avatar avatar-sm me-3 bg-secondary"><i class="ti ti-repeat"></i></span>
+										<div>
+											<h4 class="mb-1">{{ returning_attendees }} / {{ new_attendees }}</h4>
+											<p class="mb-0 text-muted small">Returning / New Attendees</p>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>	
+				<br>			
+				<div class="card">
+					<div class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3">
+						<h5>View Attendance History</h5>
+						<!-- Filter Form -->
+    					<form id="filterForm" method="get" class="d-flex flex-wrap align-items-end gap-2 mb-0">
+					
+							<!-- Single Date Filter -->
+							<div class="me-3">
+								<input type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}" class="form-control d-inline-block w-auto">
+							</div>
+					
+							<!-- Sort Filter -->
+							<div class="dropdown me-3">
+								<select name="sort" class="form-select">
+									<option value="">Sort By</option>
+									<option value="recent" {% if request.GET.sort == "recent" %}selected{% endif %}>Recently Added</option>
+									<option value="asc" {% if request.GET.sort == "asc" %}selected{% endif %}>Ascending</option>
+									<option value="desc" {% if request.GET.sort == "desc" %}selected{% endif %}>Descending</option>
+									<option value="last_7_days" {% if request.GET.sort == "last_7_days" %}selected{% endif %}>Last 7 Days</option>
+									<option value="last_month" {% if request.GET.sort == "last_month" %}selected{% endif %}>Last Month</option>
+								</select>
+							</div>
+
+							<!-- Role Filter -->
+							<div class="dropdown me-3">
+								<select name="role" class="form-select">
+									<option value="">All roles</option>
+									{% for value, label in roles %}
+										<option value="{{ value }}" {% if request.GET.role == value %}selected{% endif %}>{{ label }}</option>
+									{% endfor %}
+								</select>
+							</div>
+							<!-- Export Buttons -->
+							<a href="{% url 'export_attendance_pdf' %}?date={{ request.GET.date }}&sort={{ request.GET.sort }}&role={{ request.GET.role }}" class="btn btn-outline-dark">
+								<i class="ti ti-file-type-pdf me-1"></i> Export as PDF
+							</a>
+							
+							<a href="{% url 'export_attendance_excel' %}?date={{ request.GET.date }}&sort={{ request.GET.sort }}&role={{ request.GET.role }}" class="btn btn-outline-dark">
+								<i class="ti ti-file-type-xls me-1"></i> Export as Excel
+							</a>
+							
+						</form>
+					</div>
+					<div class="card-body p-0">
+						<div id="attendanceTableContainer">
+							{% include "attendance/partials/attendance-table-content.html" %}
+						</div>
+					</div>
+					<script>
+						document.addEventListener("DOMContentLoaded", function () {
+							const filterForm = document.getElementById("filterForm");
+							const inputs = filterForm.querySelectorAll("input, select");
+						
+							inputs.forEach(input => {
+								input.addEventListener("change", () => {
+									const formData = new FormData(filterForm);
+									const queryString = new URLSearchParams(formData).toString();
+									const container = document.getElementById('attendanceTableContainer');
+									container.innerHTML = "<p class='text-center p-3'>Loading...</p>";
+						
+									fetch(/attendance/attendance-table/?${queryString}, {
+										headers: { "X-Requested-With": "XMLHttpRequest" }
+									})
+									.then(response => response.text())
+									.then(html => {
+										container.innerHTML = html;
+									})
+									.catch(err => {
+										container.innerHTML = "<p class='text-danger p-3'>Failed to load data.</p>";
+										console.error("Error loading attendance data:", err);
+									});
+								});
+							});
+						
+							filterForm.addEventListener("submit", (e) => e.preventDefault());
+						});
+						</script>						
+				</div>
+			</div>
+		</div>
+		<!-- /Page Wrapper -->
+	</div>
+	<!-- /Main Wrapper -->
+    {% include 'base/includes/footer.html' %}
+</html>

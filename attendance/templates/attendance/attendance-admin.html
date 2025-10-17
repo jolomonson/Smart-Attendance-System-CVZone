@@ -1,0 +1,302 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+	<meta name="description" content="Smarthr - Bootstrap Admin Template">
+	<meta name="keywords" content="admin, estimates, bootstrap, business, html5, responsive, Projects">
+	<meta name="author" content="Dreams technologies - Bootstrap Admin Template">
+	<meta name="robots" content="noindex, nofollow">
+	<title>SAS | Admin Attendance</title>
+
+    {% include 'base/includes/head.html' %}
+</head>
+
+<body>
+
+	<div id="global-loader" style="display: none;">
+		<div class="page-loader"></div>
+	</div>
+
+	<!-- Main Wrapper -->
+	<div class="main-wrapper">
+
+		{% include 'base/includes/navbar.html' %}
+
+		<!-- Page Wrapper -->
+		<div class="page-wrapper">
+			<div class="content">
+
+				<!-- Breadcrumb -->
+				<div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
+					<div class="my-auto mb-2">
+						<h2 class="mb-1">Attendance Admin</h2>
+					</div>
+					<div class="d-flex my-xl-auto right-content align-items-center flex-wrap ">
+						<div class="me-2 mb-2">
+							<div class="d-flex align-items-center border bg-white rounded p-1 me-2 icon-list">
+								<a href="{% url 'attendance-member' %}" class="btn btn-icon btn-sm  me-1"><i
+										class="ti ti-brand-days-counter"></i></a>
+								<a href="{% url 'attendance-admin' %}" class="btn btn-icon btn-sm active bg-primary text-white"><i
+										class="ti ti-calendar-event"></i></a>
+							</div>
+						</div>
+						<div class="ms-2 head-icons">
+							<a href="javascript:void(0);" class="" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Collapse" id="collapse-header">
+								<i class="ti ti-chevrons-up"></i>
+							</a>
+						</div>
+					</div>
+				</div>
+				<!-- /Breadcrumb -->
+
+				<div class="card border-0">
+					<div class="card-body">
+						<div class="row align-items-center mb-4">
+							<div class="col-md-5">
+								<div class="mb-3 mb-md-0">
+									<h4 class="mb-1">Attendance Details Today</h4>
+								</div>
+							</div>
+						</div>
+						<div class="border rounded">
+							<div class="row gx-0">
+								<div class="col-md col-sm-4 border-end">
+									<div class="p-3">
+										<span class="fw-medium mb-1 d-block">Present</span>
+										<div class="d-flex align-items-center justify-content-between">
+											<h5>{{ records.count }}</h5>
+											<span class="badge badge-success d-inline-flex align-items-center">
+												<i class="ti ti-arrow-wave-right-down me-1"></i>
+												+1%
+											</span>
+										</div>
+									</div>
+								</div>
+								<div class="col-md col-sm-4 border-end">
+									<div class="p-3">
+										<span class="fw-medium mb-1 d-block">Late Entry</span>
+										<div class="d-flex align-items-center justify-content-between">
+											<h5>{{late_attendance_count}}</h5>
+											<span class="badge badge-danger d-inline-flex align-items-center">
+												<i class="ti ti-arrow-wave-right-down me-1"></i>
+												-1%
+											</span>
+										</div>
+									</div>
+								</div>
+								<div class="col-md col-sm-4">
+									<div class="p-3">
+										<span class="fw-medium mb-1 d-block">Absent</span>
+										<div class="d-flex align-items-center justify-content-between">
+											<h5>{{ absent_admins.count }}</h5>
+											<span class="badge badge-danger d-inline-flex align-items-center">
+												<i class="ti ti-arrow-wave-right-down me-1"></i>
+												-19%
+											</span>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="card">
+					<div class="card-header px-4 py-3">
+						<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
+							<!-- Left: Title -->
+							<h5 class="mb-0 fw-bold">Admin Attendance</h5>
+
+							<!-- Right: Filters -->
+							<form method="get" id="attendance-filter-form" class="d-flex flex-wrap align-items-end gap-2">
+								<!-- Date View Type -->
+								<div>
+									<label for="dateType" class="form-label mb-1 fw-semibold">Date View Type:</label>
+									<select id="dateType" name="date_type" class="form-select form-select-sm">
+										<option value="daily" {% if request.GET.date_type == "daily" %}selected{% endif %}>Daily</option>
+										<option value="weekly" {% if request.GET.date_type == "weekly" %}selected{% endif %}>Weekly</option>
+										<option value="monthly" {% if request.GET.date_type == "monthly" %}selected{% endif %}>Monthly</option>
+										<option value="quarterly" {% if request.GET.date_type == "quarterly" %}selected{% endif %}>Quarterly</option>
+									</select>
+								</div>
+
+								<!-- Dynamic Date Filter -->
+								<div id="dateFilterField">
+									<label for="filterDate" class="form-label mb-1 fw-semibold">Select Date:</label>
+									<input type="date" id="filterDate" name="filter_date" class="form-control form-control-sm"
+										value="{{ request.GET.filter_date }}">
+								</div>
+
+								<!-- Emotion Filter -->
+								<div>
+									<label class="form-label mb-1 fw-semibold">Emotion:</label>
+									<select name="emotion" class="form-select form-select-sm" style="min-width: 150px;">
+										<option value="">All Emotions</option>
+										{% for e in emotions %}
+											<option value="{{ e }}" {% if request.GET.emotion == e %}selected{% endif %}>{{ e|capfirst }}</option>
+										{% endfor %}
+									</select>
+								</div>
+
+								<!-- Department Filter -->
+								<div>
+									<label class="form-label mb-1 fw-semibold">Department:</label>
+									<select name="department" class="form-select form-select-sm" style="min-width: 150px;">
+										<option value="">All Departments</option>
+										{% for dept in departments %}
+											<option value="{{ dept.name }}" {% if request.GET.department == dept.name %}selected{% endif %}>{{ dept.name }}</option>
+										{% endfor %}
+									</select>
+								</div>
+
+								<!-- Buttons: Wrap if needed -->
+								<div class="d-flex gap-2 mt-2">
+									<button type="submit" class="btn btn-sm btn-primary">Filter</button>
+									<a href="{% url 'attendance-member' %}" class="btn btn-sm btn-outline-secondary">Clear Filters</a>
+								</div>
+							</form>
+						</div>
+					</div>
+					<div class="card-body p-0">
+						<div class="custom-datatable-filter table-responsive">
+							<table class="table datatable">
+								<thead class="thead-light">
+									<tr>
+										<th>S/N</th>
+										<th>Face</th>
+										<th>Name</th>
+										<th>Department</th>
+										<th>Status</th>
+										<th>Date</th>
+										<th>Time In</th>
+										<th>Late</th>
+										<th>Emotion</th>
+										<th></th>
+									</tr>
+								</thead>
+								<tbody>
+									{% for item in attendance_data %}
+									  {% with record=item.record late=item.late_minutes %}
+									  <tr>
+										<td>{{ forloop.counter }}</td>
+										<td>
+										  <a href="#" class="avatar avatar-md border avatar-rounded">
+											{% if record.face_roi %}
+											  <img src="{{ record.face_roi.url }}" class="img-fluid" alt="Face">
+											{% else %}
+											  <img src="{% static 'img/users/default-user.png' %}" class="img-fluid" alt="No Image">
+											{% endif %}
+										  </a>
+										</td>
+										<td>
+										  <div class="d-flex align-items-center file-name-icon">
+											<div class="ms-2">
+											  <h6 class="fw-medium"><a href="#">{{ record.member.first_name }} {{ record.member.last_name }}</a></h6>
+											</div>
+										  </div>
+										</td>
+										<td>
+											{% if record.department %}
+											  {{ record.department.name }}
+											{% else %}
+											  No Department
+											{% endif %}
+										</td>
+										<td>
+										  <span class="badge badge-success-transparent d-inline-flex align-items-center">
+											<i class="ti ti-point-filled me-1"></i>Present
+										  </span>
+										</td>
+										<td>{{ record.date }}</td>
+										<td>{{ record.time|time:"h:i A" }}</td>
+										<td>
+										  {% if late %}
+											<span class="badge {% if late > 10 %}badge-danger{% else %}badge-success{% endif %} d-inline-flex align-items-center">
+											  <i class="ti ti-clock-hour-11 me-1"></i>{{ late }} min{{ late|pluralize }}
+											</span>
+										  {% else %}
+											<span class="badge badge-success d-inline-flex align-items-center">
+											  <i class="ti ti-clock-hour-11 me-1"></i>On Time
+											</span>
+										  {% endif %}
+										</td>
+										<td>{{ record.recognized_emotion|default:"-" }}</td>
+										<td></td>
+									  </tr>
+									  {% endwith %}
+									{% empty %}
+									  <tr>
+										<td colspan="8" class="text-center">No admin attendance records found.</td>
+									  </tr>
+									{% endfor %}
+								</tbody>  
+							</table>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+		<!-- /Page Wrapper -->
+
+	</div>
+	<!-- /Main Wrapper -->
+	<script>
+		document.addEventListener("DOMContentLoaded", function () {
+			const dateType = document.getElementById("dateType");
+			const dateFilterField = document.getElementById("dateFilterField");
+
+			function updateDateField() {
+				const type = dateType.value;
+				let html = "";
+
+				switch (type) {
+					case "daily":
+						html = `
+							<label for="filterDate" class="form-label fw-bold">Select Date:</label>
+							<input type="date" id="filterDate" name="filter_date" class="form-control">
+						`;
+						break;
+					case "weekly":
+						html = `
+							<label for="filterDate" class="form-label fw-bold">Select Week:</label>
+							<input type="week" id="filterDate" name="filter_date" class="form-control">
+						`;
+						break;
+					case "monthly":
+						html = `
+							<label for="filterDate" class="form-label fw-bold">Select Month:</label>
+							<input type="month" id="filterDate" name="filter_date" class="form-control">
+						`;
+						break;
+					case "quarterly":
+						html = `
+							<label for="filterDate" class="form-label fw-bold">Select Quarter:</label>
+							<select id="filterDate" name="filter_date" class="form-select">
+								<option value="">-- Select Quarter --</option>
+								<option value="Q1">Q1 (Jan–Mar)</option>
+								<option value="Q2">Q2 (Apr–Jun)</option>
+								<option value="Q3">Q3 (Jul–Sep)</option>
+								<option value="Q4">Q4 (Oct–Dec)</option>
+							</select>
+						`;
+						break;
+				}
+
+				dateFilterField.innerHTML = html;
+			}
+
+			// Initial call to apply state from server (if applicable)
+			updateDateField();
+
+			// Listen for changes
+			dateType.addEventListener("change", updateDateField);
+		});
+	</script>
+		
+    {% include 'base/includes/footer.html' %}
+
+</html>

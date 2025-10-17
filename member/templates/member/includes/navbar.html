@@ -1,0 +1,51 @@
+{% load static %}
+<style>
+	/* Blur the entire attendance content */
+	.attendance-blur-wrapper {
+		filter: blur(5px);
+		pointer-events: none;
+		/* prevent clicks */
+	}
+</style>
+<!-- Header -->
+{% include 'base/includes/header.html' %}
+<!-- /Header -->
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+     <!-- Logo -->
+     <div class="sidebar-logo">
+        <a href="{% url 'member' %}" style="display: flex; justify-content: center; align-items: center;">
+            <img src="{% static 'img/rccg-logo.png' %}" alt="rccg-logo" width="50" height="50">
+        </a>
+    </div>
+   <div class="sidebar-inner slimscroll">
+        <div id="sidebar-menu" class="sidebar-menu">
+            <ul>
+                <li class="menu-title"><span>MAIN MENU</span></li>
+
+                <li class="submenu">
+                    <a href="javascript:void(0);">
+                        <i class="ti ti-smart-home me-2"></i>
+                        <span>Member Dashboard</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{% url 'member-profile' %}">
+                        <i class="ti ti-user-cog me-2"></i><span>Manage Profile</span>
+                    </a>
+                </li>
+
+                <li class="menu-title"><span>Attendance Statistics</span></li>
+
+                <li class="submenu">
+                    <a href="" class="attendance-blur-wrapper"><i class="ti ti-table me-2"></i>Attendance Table</a>
+                    <a href="" class="attendance-blur-wrapper"><i class="ti ti-chart-bar me-2"></i>Attendance Chart</a>
+
+                </li>
+
+            </ul>
+        </div>
+    </div>
+</div>
+<!-- /Sidebar -->

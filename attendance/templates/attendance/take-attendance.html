@@ -1,0 +1,240 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0" />
+  <meta name="description" content="Smarthr - Bootstrap Admin Template" />
+  <meta name="keywords" content="admin, estimates, bootstrap, business, html5, responsive, Projects" />
+  <meta name="author" content="Dreams technologies - Bootstrap Admin Template" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>SAS | Take Attendance</title>
+
+  {% include 'base/includes/head.html' %}
+</head>
+
+<body>
+
+  <div id="global-loader" style="display: none;">
+    <div class="page-loader"></div>
+  </div>
+
+  <!-- Main Wrapper -->
+  <div class="main-wrapper">
+
+    {% include 'base/includes/navbar.html' %}
+
+    <!-- Page Wrapper -->
+    <div class="page-wrapper">
+      <div class="content pb-4">
+        <div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
+          <div class="my-auto mb-2">
+            <h2 class="mb-1">Take Attendance</h2>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-xxl-12">
+            <!-- Video Stream from the Camera -->
+            <div class="single-video d-flex">
+              <div class="join-video flex-fill">
+                <img src="{% url 'video-feed' %}" class="img-fluid" alt="Live Video Stream" />
+
+                <div class="chat-active-users">
+                  <div class="video-avatar">
+                    <img src="{% static 'img/video/user-01.jpg' %}" class="img-fluid" alt="User Avatar" />
+                    <div class="user-name">
+                      <span>Joanne Conner</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="record-item d-flex align-items-center">
+                  <div class="record-time me-2">
+                    <span>Live</span>
+                  </div>
+                  <a href="javascript:void(0);" class="video-expand btnFullscreen">
+                    <i class="ti ti-maximize"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <br />
+
+            <button id="viewAttendanceBtn" class="btn btn-primary">Refresh Attendance</button>
+
+            <br />
+
+            <!-- Attendance History -->
+            <div id="attendanceTableContainer">
+              <div class="card">
+                <div
+                  class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3">
+                  <h5>Attendance History List - {{ today }}</h5>
+                  <div
+                    class="d-flex my-xl-auto right-content align-items-center flex-wrap row-gap-3">
+                    <div class="me-3">
+                      <div class="input-icon-end position-relative">
+                        <input type="text" class="form-control date-range bookingrange"
+                          placeholder="dd/mm/yyyy - dd/mm/yyyy" />
+                        <span class="input-icon-addon">
+                          <i class="ti ti-chevron-down"></i>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="dropdown">
+                      <a href="javascript:void(0);"
+                        class="dropdown-toggle btn btn-white d-inline-flex align-items-center"
+                        data-bs-toggle="dropdown">
+                        Sort By : Last 1 Second
+                      </a>
+                      <ul class="dropdown-menu dropdown-menu-end p-3">
+                        <li><a href="javascript:void(0);" class="dropdown-item rounded-1">Recently Added</a></li>
+                        <li><a href="javascript:void(0);" class="dropdown-item rounded-1">Ascending</a></li>
+                        <li><a href="javascript:void(0);" class="dropdown-item rounded-1">Descending</a></li>
+                        <li><a href="javascript:void(0);" class="dropdown-item rounded-1">Last Minute</a></li>
+                        <li><a href="javascript:void(0);" class="dropdown-item rounded-1">Last 1 Hour</a></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-body p-0">
+                  <div class="custom-datatable-filter table-responsive">
+                    <table class="table datatable">
+                      <thead class="thead-light">
+                        <tr>
+                          <th class="no-sort">
+                            <div class="form-check form-check-md">
+                              <input class="form-check-input" type="checkbox" id="select-all" />
+                            </div>
+                          </th>
+                          <th>Name</th>
+                          <th>Face detections</th>
+                          <th>Emotion detected</th>
+                          <th>Gender</th>
+                          <th>Status</th>
+                          <th>Date & Time</th>
+                          <th>Face Image</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for record in attendance_records %}
+                        <tr>
+                          <td>
+                            <div class="form-check form-check-md">
+                              <input class="form-check-input" type="checkbox" />
+                            </div>
+                          </td>
+                          <td>
+                            <div class="d-flex align-items-center">
+                              <a href="#" class="avatar avatar-md" data-bs-toggle="modal"
+                                data-bs-target="#view_details">
+                                {% if record.member.face_image %}
+                                <img src="{{ record.member.face_image.url }}" class="img-fluid rounded-circle"
+                                  alt="Profile" />
+                                {% else %}
+                                <img src="{% static 'img/users/default-avatar.jpg' %}" class="img-fluid rounded-circle"
+                                  alt="Default Avatar" />
+                                {% endif %}
+                              </a>
+                              <div class="ms-2">
+                                <p class="text-dark fw-medium mb-0">
+                                  <a href="#" data-bs-toggle="modal" data-bs-target="#view_details">
+                                    {{ record.member.first_name }} {{ record.member.last_name }}
+                                  </a>
+                                </p>
+                                <span class="fs-12">{{ record.member.email }}</span>
+                              </div>
+                            </div>
+                          </td>
+                          <td>{{ record.face_detections }}</td>
+                          <td>{{ record.recognized_emotion }}</td>
+                          <td>{{ record.gender }}</td>
+                          <td>
+                            <div class="d-inline-flex align-items-center">
+                              <i class="ti ti-user-check text-success me-2"></i> Attended
+                            </div>
+                          </td>
+                          <td>{{ record.date|date:"d M Y" }} {{ record.time|time:"H:i:s.u" }}</td>
+                          <td>
+                            <div class="action-icon d-inline-flex">
+                              <a href="#" class="me-2" data-bs-toggle="modal" data-bs-target="#faceRoiModal"
+                                onclick="showFaceRoi('{{ record.face_roi.url|escapejs }}')">
+                                <i class="ti ti-eye"></i>
+                              </a>
+                            </div>
+                          </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                          <td colspan="8" class="text-center">No attendance records found.</td>
+                        </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modal for Face ROI -->
+            <div class="modal fade" id="faceRoiModal" tabindex="-1" aria-labelledby="faceRoiModalLabel"
+              aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="faceRoiModalLabel">Face ROI Attendance</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body text-center">
+                    <img id="faceRoiImage" src="" alt="Face ROI Image" class="img-fluid rounded" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /Page Wrapper -->
+  </div>
+  <!-- /Main Wrapper -->
+
+  {% include 'base/includes/footer.html' %}
+
+  <!-- JS Scripts -->
+  <script>
+    document.getElementById("viewAttendanceBtn").addEventListener("click", function () {
+      fetch("{% url 'take-attendance' %}")
+        .then(response => response.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, "text/html");
+          const newTable = doc.querySelector("#attendanceTableContainer");
+          if (newTable) {
+            document.querySelector("#attendanceTableContainer").innerHTML = newTable.innerHTML;
+          }
+        })
+        .catch(() => {
+          alert("Failed to refresh attendance. Please try again.");
+        });
+    });
+
+    function showFaceRoi(imageUrl) {
+      document.getElementById('faceRoiImage').src = imageUrl;
+    }
+  </script>
+
+  <!-- Fullcalendar JS -->
+  <script src="{% static 'plugins/fullcalendar/index.global.min.js' %}"></script>
+  <script src="{% static 'plugins/fullcalendar/calendar-data.js' %}"></script>
+
+  <!-- Select2 JS -->
+  <script src="{% static 'plugins/select2/js/select2.min.js' %}"></script>
+
+</body>
+
+</html>

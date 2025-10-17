@@ -1,0 +1,247 @@
+{% extends 'member/base.html' %}
+{% load static %}
+{% block content %}
+<!-- Page Wrapper -->
+<div class="page-wrapper cardhead">
+	<div class="content">
+
+		<!-- Page Header -->
+		<div class="page-header">
+			<div class="row">
+				<div class="col">
+					<h3 class="page-title">Add Member</h3>
+				</div>
+			</div>
+		</div>
+		<!-- /Page Header -->
+		<div class="row">
+			<div class="col-md-12">
+				<div class="card">
+					<div class="card-header">
+						<h5 class="card-title">New Member Registration Form</h5>
+					</div>
+					<div class="card-body">
+						<form action="{% url 'add-member' %}" method="POST" enctype="multipart/form-data"
+							id="memberForm" class="needs-validation" novalidate>
+							{% csrf_token %}
+							<div class="card mb-4 p-4 shadow-sm">
+								<h5 class="card-title fw-bold mb-4">Personal Information</h5>
+								<div class="row">
+									<div class="col-md-6">
+										<div class="mb-3">
+											<label class="form-label">First Name</label>
+											<input type="text" class="form-control" name="first_name" required
+												value="{{ form_data.first_name|default:'' }}">
+										</div>
+										<div class="mb-3">
+											<label class="form-label">Last Name</label>
+											<input type="text" class="form-control" name="last_name" required
+												value="{{ form_data.last_name|default:'' }}">
+										</div>
+										<div class="mb-3">
+											<label class="form-label">Phone number</label>
+											<input type="text" name="phone_number" class="form-control" pattern="\d{11}"
+												maxlength="11" title="Phone number must be exactly 11 digits" required
+												value="{{ form_data.phone_number|default:'' }}">
+										</div>
+										<div class="mb-3">
+											<label class="form-label">Gender</label>
+											<select name="gender" class="form-control" required>
+												<option value="">Select</option>
+												{% for gender in genders %}
+												<option value="{{ gender }}" {% if form_data.gender == gender %} selected {%endif %}>{{ gender }}</option>
+												{% endfor %}
+											</select>
+										</div>
+										<div class="mb-3">
+											<label class="form-label">Age Range</label>
+											<select name="age_range" class="form-control" required>
+												<option value="">Select</option>
+												{% for range in age_ranges %}
+												<option value="{{ range }}" {% if form_data.age_range == range %} selected {% endif %}>{{ range }}</option>
+												{% endfor %}
+											</select>
+										</div>
+									</div>
+
+									<div class="col-md-6">
+										<div class="mb-3">
+											<label class="form-label">Username</label>
+											<input type="text" class="form-control" name="username" required
+												value="{{ form_data.username|default:'' }}">
+										</div>
+										<div class="mb-3">
+											<label class="form-label">Email</label>
+											<input type="email" class="form-control" name="email" required
+												value="{{ form_data.email|default:'' }}">
+										</div>
+										<div class="mb-3">
+											<label class="form-label">Password</label>
+											<div class="pass-group">
+												<input type="password" name="password" class="pass-input form-control"
+													required>
+												<span class="ti toggle-password ti-eye-off"></span>
+											</div>
+										</div>
+										<div class="mb-3">
+											<label class="form-label">Confirm Password</label>
+											<div class="pass-group">
+												<input type="password" name="confirm_password"
+													class="pass-input form-control" required>
+												<span class="ti toggle-password ti-eye-off"></span>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Address Information -->
+							<div class="card mb-4 p-4">
+								<h6 class="mb-3 fw-bold">Address Information</h6>
+								<div class="row g-3">
+									<div class="col-md-12">
+										<label class="form-label">Address</label>
+										<input type="text" name="address" class="form-control" required
+											value="{{ form_data.address|default:'' }}">
+									</div>
+									<div class="col-md-6">
+										<label class="form-label">City</label>
+										<input type="text" name="city" class="form-control" required
+											value="{{ form_data.city|default:'' }}">
+									</div>
+									<div class="col-md-6">
+										<label class="form-label">State</label>
+										<select name="state" class="form-control" required>
+											<option value="">Select</option>
+											{% for state in states %}
+											<option value="{{ state }}" {% if form_data.state == state %}selected{% endif %}>{{ state }}</option>
+											{% endfor %}
+										</select>
+									</div>
+								</div>
+							</div>
+
+							<!-- Face Registration -->
+							<div class="card mb-4 p-4 shadow-sm">
+								<h5 class="card-title fw-bold mb-4">Face Registration</h5>
+								<div class="row g-4">
+									<div class="col-md-6">
+										<label class="form-label fw-semibold">Choose Face Registration Method</label>
+										<select class="form-select" id="faceMethod" name="faceMethod"
+											onchange="toggleFaceMethod()" required>
+											<option value="upload">Upload a Picture</option>
+											<option value="webcam" disabled>Use Webcam</option>
+										</select>
+									</div>
+
+									<!-- Upload Section -->
+									<div class="col-md-6" id="uploadSection">
+										<label class="form-label">Upload Profile Photo</label>
+										<input type="file" name="face_image" class="form-control" accept="image/*">
+										<div class="alert alert-warning p-2 mt-2 small" role="alert">
+											This photo will be used for face recognition and cannot be changed after
+											upload.
+										</div>
+									</div>
+
+									<!-- Webcam Section -->
+									<div class="col-md-12" id="webcamSection" style="display: none;">
+										<label class="form-label">Capture via Webcam</label>
+										<div class="row">
+											<div class="col-md-6">
+												<video id="video" class="border rounded w-100" height="auto"
+													autoplay></video>
+												<canvas id="canvas" style="display: none;"></canvas>
+												<p id="message" class="text-success small mt-2"></p>
+												<button type="button" class="btn btn-outline-primary mt-2 me-2"
+													id="capture" onclick="captureImage()" disabled>Capture
+													Image</button>
+												<button type="button" class="btn btn-outline-secondary mt-2" id="retake"
+													style="display: none;" onclick="retakeImage()">Retake Photo</button>
+												<input type="hidden" name="captured_image" id="capturedImage">
+											</div>
+
+											<div class="col-md-6">
+												<label class="form-label">Captured Photo Preview</label>
+												<img id="capturedPreview" src="#" alt="Captured Image"
+													class="img-fluid border rounded" style="display: none;" />
+											</div>
+										</div>
+
+										<div class="alert alert-warning mt-3 p-2 small" role="alert">
+											This photo will be used for face recognition and cannot be changed after
+											upload.
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="text-end">
+								<button type="submit" class="btn btn-primary px-4">Submit</button>
+							</div>
+						</form>
+						<!--Webcam face capture-->
+						<script src="{% static 'js/face-capture.js' %}"></script>
+					</div>
+					<!-- Face Recognition Loading Modal -->
+					<div class="modal fade" id="faceLoadingModal" tabindex="-1" aria-labelledby="faceLoadingModalLabel" aria-hidden="true">
+						<div class="modal-dialog modal-dialog-centered">
+						<div class="modal-content text-center p-4">
+							<div class="modal-body">
+							<div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+								<span class="visually-hidden">Loading...</span>
+							</div>
+							<p class="mt-3 fw-semibold text-dark">
+								Give us a moment while we check if your face is a match with the faces in our database...
+							</p>
+							<button type="button" class="btn btn-sm btn-outline-secondary mt-2" data-bs-dismiss="modal">Close</button>
+							</div>
+						</div>
+						</div>
+					</div>
+					
+					<script>
+						document.getElementById('memberForm').addEventListener('submit', function (e) {
+							// Check for basic HTML5 validation
+							if (!this.checkValidity()) {
+								return;  // Let browser handle validation errors
+							}
+						
+							// Optionally do extra client-side checks
+							const password = document.querySelector('input[name="password"]').value;
+							const confirmPassword = document.querySelector('input[name="confirm_password"]').value;
+						
+							if (password !== confirmPassword) {
+								return; // Server-side will also catch, but skip modal here
+							}
+						
+							// Show the modal before actual submission proceeds
+							const modal = new bootstrap.Modal(document.getElementById('faceLoadingModal'));
+							modal.show();
+
+							// Prevents Double Submissions
+							let formSubmitted = false;
+							document.getElementById('memberForm').addEventListener('submit', function (e) {
+								if (formSubmitted || !this.checkValidity()) return;
+
+								const password = document.querySelector('input[name="password"]').value;
+								const confirmPassword = document.querySelector('input[name="confirm_password"]').value;
+
+								if (password !== confirmPassword) return;
+
+								formSubmitted = true;
+
+								const modal = new bootstrap.Modal(document.getElementById('faceLoadingModal'));
+								modal.show();
+							});
+						});
+						</script>
+						
+
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- /Page Wrapper -->
+{% endblock %}

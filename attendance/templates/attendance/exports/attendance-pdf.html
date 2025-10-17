@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Attendance Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            color: #333;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background-color: #f0f0f0;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            font-weight: 600;
+        }
+
+        td img {
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+        }
+
+        .no-records {
+            text-align: center;
+            font-style: italic;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <h2>
+        {% if selected_date %}
+            Attendance for {{ selected_date|date:"d-m-Y" }}
+        {% else %}
+            All Face Recognition Attendance Records
+        {% endif %}
+    </h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Detected Face</th>
+                <th>Full Name</th>
+                <th>Gender</th>
+                <th>Emotion</th>
+                <th>Department</th>
+                <th>Date</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attendance in attendances %}
+                <tr>
+                    <td>
+                        {% if export_mode %}
+                            {% if attendance.absolute_face_roi_path %}
+                                <img src="file://{{ attendance.absolute_face_roi_path }}" alt="Face image" />
+                            {% else %}
+                                &mdash;
+                            {% endif %}
+                        {% else %}
+                            {% if attendance.face_roi %}
+                                <img src="{{ attendance.face_roi.url }}" alt="Face image" />
+                            {% else %}
+                                &mdash;
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                    <td>{{ attendance.member.first_name }} {{ attendance.member.last_name }}</td>
+                    <td>{{ attendance.gender }}</td>
+                    <td>{{ attendance.recognized_emotion }}</td>
+                    <td>{{ attendance.department }}</td>
+                    <td>{{ attendance.date }}</td>
+                    <td>{{ attendance.time|time:"h:i:s A" }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="7" class="no-records">No records found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

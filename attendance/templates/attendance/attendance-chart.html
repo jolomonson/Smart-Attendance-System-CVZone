@@ -1,0 +1,444 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+  <title>SAS | Attendance Statistics</title>
+  {% include 'attendance/includes/head.html' %}
+  <style>
+    .chart-container {
+      margin-bottom: 20px;
+    }
+
+    /* Inline style for filter section */
+    .filter-section {
+      margin-bottom: 20px;
+    }
+
+    .gap-2>* {
+      margin-right: 10px;
+      flex: 1;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="main-wrapper">
+    {% include 'base/includes/navbar.html' %}
+
+    <div class="page-wrapper cardhead">
+      <div class="content">
+
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="row">
+            <div class="col-sm-12">
+              <h3 class="page-title">Attendance Charts</h3>
+            </div>
+          </div>
+        </div>
+        <!-- /Page Header -->
+
+        <!-- Filters Section -->
+        <section class="card p-4 shadow-sm filter-section">
+          <form id="filterForm" onsubmit="fetchChartData(); return false;">
+            <fieldset>
+              <legend class="fw-semibold">Filter Attendance Data</legend>
+
+              <!-- Row 1: Metrics -->
+              <div class="row g-3">
+                <!-- Main Metric -->
+                <div class="col-md-4">
+                  <label for="attendanceMetric" class="form-label fw-bold">
+                    Select Attendance Metric:
+                    <i class="ti ti-info-circle ms-1" data-bs-toggle="tooltip" aria-label="Main metric help"
+                      title="Choose the main metric to analyze attendance patterns"></i>
+                  </label>
+                  <select id="attendanceMetric" class="form-select" required>
+                    <option value="">-- Select Metric --</option>
+                    <option value="gender">Gender Attendance Distribution</option>
+                    <option value="emotion">Emotion-Based Attendance Trends</option>
+                    <option value="time">Time-Based Attendance Patterns</option>
+                    <option value="monthly">Monthly/Seasonal Trends</option>
+                    <option value="age">Age Group Attendance Distribution</option>
+                    <option value="role">Role-Based Attendance Trends</option>
+                  </select>
+                </div>
+
+                <!-- Sub-Metric -->
+                <div class="col-md-4 d-none" id="subMetricContainer">
+                  <label for="subMetric" class="form-label fw-bold">
+                    Select Sub-Metric:
+                    <i class="ti ti-info-circle ms-1" data-bs-toggle="tooltip" aria-label="Sub metric help"
+                      title="Choose a more specific sub-metric if available"></i>
+                  </label>
+                  <select id="subMetric" class="form-select">
+                    <option value="">-- Select Sub-Metric --</option>
+                  </select>
+                </div>
+
+                <!-- Chart Type -->
+                <div class="col-md-4 d-none" id="chartTypeContainer">
+                  <label for="chartType" class="form-label fw-bold">
+                    Select Chart Type:
+                    <i class="ti ti-info-circle ms-1" data-bs-toggle="tooltip" aria-label="Chart type help"
+                      title="Visualize the data using the selected chart type"></i>
+                  </label>
+                  <select id="chartType" class="form-select">
+                    <option value="">-- Select Chart Type --</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Row 2: Date Filters -->
+              <div class="row g-3 mt-3">
+                <div class="col-md-4">
+                  <label for="dateType" class="form-label fw-bold">Date View Type:</label>
+                  <select id="dateType" class="form-select">
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="quarterly">Quarterly</option>
+                  </select>
+                </div>
+
+                <div class="col-md-4" id="dateFilterField">
+                  <label for="filterDate" class="form-label fw-bold">Select Date:</label>
+                  <input type="date" id="filterDate" class="form-control" required>
+                </div>
+
+                <div class="col-md-4 d-flex align-items-end gap-2">
+                  <button type="button" class="btn btn-outline-secondary flex-fill" onclick="clearFilters()">Clear
+                    Filters</button>
+                  <button type="submit" class="btn btn-success flex-fill">Generate Chart</button>
+                </div>
+              </div>
+
+              <!-- Row 3: Color Theme and Export -->
+              <div class="row g-3 mt-3">
+                <div class="col-md-4">
+                  <label for="colorThemeSelector" class="form-label fw-bold">Color Theme:</label>
+                  <select id="colorThemeSelector" class="form-select">
+                    <option value="#4e73df">Default Blue</option>
+                    <option value="#1cc88a">Green</option>
+                    <option value="#36b9cc">Cyan</option>
+                    <option value="#f6c23e">Yellow</option>
+                    <option value="#e74a3b">Red</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                  <input type="color" id="customColorPicker" class="form-control mt-2 d-none" />
+                </div>
+
+                <div class="col-md-8 d-flex justify-content-end align-items-end flex-wrap gap-2">
+                  <button type="button" class="btn btn-primary" onclick="exportChart('png')" aria-label="Export PNG">
+                    <i class="ti ti-file-export me-1" aria-hidden="true"></i>Export PNG
+                  </button>
+                  <button type="button" class="btn btn-secondary" onclick="exportChart('pdf')" aria-label="Export PDF">
+                    <i class="ti ti-file-export me-1" aria-hidden="true"></i>Export PDF
+                  </button>
+                </div>
+              </div>
+
+              <!-- Alerts -->
+              <div id="alertContainer" class="mt-3" role="alert" aria-live="polite"></div>
+            </fieldset>
+          </form>
+        </section>
+
+        <!-- Chart Display Area -->
+        <section class="card mt-4 p-4">
+          <div id="chartHeader" class="mb-3">
+            <h4 class="fw-bold" id="chartTitle">Attendance Chart</h4>
+            <p id="chartSubtitle" class="text-muted mb-0"></p>
+          </div>
+
+          <div class="chart-wrapper position-relative">
+            <canvas id="attendanceChart" width="400" height="200" aria-label="Attendance Chart" role="img"></canvas>
+            <div id="noDataMessage" class="text-center text-muted mt-3 d-none">No data to display. Please adjust your
+              filters.</div>
+          </div>
+        </section>
+
+        <noscript>
+          <div class="alert alert-danger mt-3" role="alert">
+            JavaScript is required to view attendance charts and filters. Please enable JavaScript in your browser.
+          </div>
+        </noscript>
+
+      </div>
+    </div>
+  </div>
+
+  {% include 'attendance/includes/footer.html' %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const metricToSubMetrics = {
+        gender: {
+          "male_female": "Male vs. Female Breakdown",
+          "percentage": "Percentage Share of Attendance",
+          "monthly_gender": "Monthly Gender Trends"
+        },
+        emotion: {
+          "sentiment": "Sentiment Scores",
+          "happy_neutral_sad": "Happy / Neutral / Sad Count"
+        },
+        time: {
+          "hourly": "Hour of Day",
+          "duration": "Duration of Stay",
+          "time_blocks": "Time Blocks"
+        },
+        age: {
+          "range": "Age Ranges (0–18, 19–35, etc.)"
+        },
+        role: {
+          "role_count": "Role Attendance",
+          "role_trends": "Role Attendance Over Time"
+        }
+      };
+
+      const metricToChartTypes = {
+        gender: ["pie", "donut", "bar", "stacked", "area"],
+        emotion: ["bar", "line", "radar", "area"],
+        time: ["line", "area", "heatmap"],
+        monthly: ["line", "area", "stacked"],
+        age: ["bar", "pie", "donut"],
+        role: ["bar", "stacked", "line"]
+      };
+
+      const chartLabels = {
+        pie: "Pie Chart",
+        donut: "Donut Chart",
+        bar: "Bar Chart",
+        stacked: "Stacked Bar Chart",
+        area: "Area Chart",
+        line: "Line Chart",
+        radar: "Radar Chart",
+        heatmap: "Heatmap"
+      };
+
+      const attendanceMetric = document.getElementById("attendanceMetric");
+      const subMetricContainer = document.getElementById("subMetricContainer");
+      const subMetric = document.getElementById("subMetric");
+      const chartTypeContainer = document.getElementById("chartTypeContainer");
+      const chartType = document.getElementById("chartType");
+      const alertContainer = document.getElementById("alertContainer");
+      const noDataMessage = document.getElementById("noDataMessage");
+
+      const showAlert = (message, type = "danger") => {
+        alertContainer.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+          ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>`;
+      };
+
+      attendanceMetric.addEventListener("change", function () {
+        const selectedMetric = this.value;
+        subMetric.innerHTML = `<option value="">-- Select Sub-Metric --</option>`;
+        chartType.innerHTML = `<option value="">-- Select Chart Type --</option>`;
+        subMetricContainer.classList.add("d-none");
+        chartTypeContainer.classList.add("d-none");
+        alertContainer.innerHTML = "";
+
+        if (!selectedMetric) {
+          showAlert("Please select a valid metric.");
+          return;
+        }
+
+        if (metricToSubMetrics[selectedMetric]) {
+          subMetricContainer.classList.remove("d-none");
+          Object.entries(metricToSubMetrics[selectedMetric]).forEach(([val, label]) => {
+            subMetric.innerHTML += `<option value="${val}">${label}</option>`;
+          });
+        }
+
+        if (metricToChartTypes[selectedMetric]) {
+          chartTypeContainer.classList.remove("d-none");
+          metricToChartTypes[selectedMetric].forEach((type) => {
+            chartType.innerHTML += `<option value="${type}">${chartLabels[type]}</option>`;
+          });
+        }
+      });
+
+      const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+      tooltipTriggerList.map(el => new bootstrap.Tooltip(el));
+
+      // Date Filter Type
+      const dateType = document.getElementById("dateType");
+      const dateFilterField = document.getElementById("dateFilterField");
+
+      dateType.addEventListener("change", updateDateField);
+
+      function updateDateField() {
+        const type = dateType.value;
+        let html = "";
+
+        switch (type) {
+          case "daily":
+            html = `<label for="filterDate" class="form-label fw-bold">Select Date:</label>
+                  <input type="date" id="filterDate" class="form-control">`;
+            break;
+          case "weekly":
+            html = `<label for="filterDate" class="form-label fw-bold">Select Week:</label>
+                  <input type="week" id="filterDate" class="form-control">`;
+            break;
+          case "monthly":
+            html = `<label for="filterDate" class="form-label fw-bold">Select Month:</label>
+                  <input type="month" id="filterDate" class="form-control">`;
+            break;
+          case "quarterly":
+            html = `<label for="filterDate" class="form-label fw-bold">Select Quarter:</label>
+                  <select id="filterDate" class="form-select">
+                    <option value="">-- Select Quarter --</option>
+                    <option value="Q1">Q1 (Jan–Mar)</option>
+                    <option value="Q2">Q2 (Apr–Jun)</option>
+                    <option value="Q3">Q3 (Jul–Sep)</option>
+                    <option value="Q4">Q4 (Oct–Dec)</option>
+                  </select>`;
+            break;
+        }
+
+        dateFilterField.innerHTML = html;
+      }
+
+      // Fetch Chart Data
+      window.fetchChartData = function () {
+        const metric = attendanceMetric.value;
+        const sub = subMetric.value;
+        const dateView = dateType.value;
+        const date = document.getElementById("filterDate").value;
+        const chart = chartType.value;
+
+        if (!metric || !sub || !date || !chart) {
+          showAlert("Please complete all filters before generating chart.");
+          return;
+        }
+
+        const titleMap = {
+          gender: "Gender Attendance Distribution",
+          emotion: "Emotion-based Attendance Stats",
+          time: "Time-based Attendance",
+          monthly: "Monthly Attendance Overview",
+          age: "Age Distribution of Attendees",
+          role: "Attendance by Role"
+        };
+
+        document.getElementById("chartTitle").textContent = `${titleMap[metric] || "Attendance Chart"} for ${date}`;
+        document.getElementById("chartSubtitle").textContent = `View Type: ${dateView.charAt(0).toUpperCase() + dateView.slice(1)}`;
+
+        fetch(`/attendance/attendance-metrics-data/?metric=${metric}&subMetric=${sub}&dateType=${dateView}&filterDate=${date}`)
+          .then(res => res.json())
+          .then(data => {
+            if (!data.length) {
+              noDataMessage.classList.remove("d-none");
+              updateChart([], []);
+              return;
+            }
+            noDataMessage.classList.add("d-none");
+            const labels = data.map(item => Object.values(item)[0]);
+            const counts = data.map(item => item.total || 0);
+            updateChart(labels, counts);
+          })
+          .catch(err => {
+            console.error(err);
+            showAlert("Error loading chart data.");
+          });
+      };
+
+      // Clear Filters
+      window.clearFilters = function () {
+        attendanceMetric.value = "";
+        subMetricContainer.classList.add("d-none");
+        chartTypeContainer.classList.add("d-none");
+        dateType.value = "daily";
+        updateDateField();
+        document.getElementById("filterDate").value = "";
+        document.getElementById("customColorPicker").classList.add("d-none");
+        alertContainer.innerHTML = "";
+      };
+
+      // Chart Render Logic
+      window.updateChart = function (labels, data) {
+        const ctx = document.getElementById("attendanceChart").getContext("2d");
+        const selectedChart = chartType.value || "bar";
+        const color = currentChartColor;
+
+        if (window.chartInstance) {
+          window.chartInstance.destroy();
+        }
+
+        window.chartInstance = new Chart(ctx, {
+          type: selectedChart === "stacked" ? "bar" : selectedChart,
+          data: {
+            labels: labels,
+            datasets: [{
+              label: "Attendance Count",
+              data: data,
+              backgroundColor: color + '88',
+              borderColor: color,
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            scales: selectedChart === "stacked" ? {
+              x: { stacked: true },
+              y: { stacked: true }
+            } : {},
+            plugins: {
+              legend: {
+                display: selectedChart !== "pie" && selectedChart !== "donut"
+              }
+            }
+          }
+        });
+      };
+
+      // Color Theme Picker
+      let currentChartColor = "#4e73df";
+
+      document.getElementById("colorThemeSelector").addEventListener("change", function () {
+        if (this.value === "custom") {
+          document.getElementById("customColorPicker").classList.remove("d-none");
+        } else {
+          document.getElementById("customColorPicker").classList.add("d-none");
+          currentChartColor = this.value;
+          fetchChartData();
+        }
+      });
+
+      document.getElementById("customColorPicker").addEventListener("input", function () {
+        currentChartColor = this.value;
+        fetchChartData();
+      });
+
+      // Chart Export
+      window.exportChart = function (type) {
+        const canvas = document.getElementById("attendanceChart");
+        const imgData = canvas.toDataURL("image/png");
+
+        const date = document.getElementById("filterDate")?.value || "unknown-date";
+        const fileName = `Attendance Chart for - ${date}`;
+
+        if (type === "png") {
+          const link = document.createElement("a");
+          link.href = imgData;
+          link.download =`${fileName}.png`;
+          link.click();
+        } else if (type === "pdf") {
+          const pdf = new jsPDF();
+          pdf.addImage(imgData, "PNG", 10, 10, 190, 100);
+          pdf.save(`${fileName}.pdf`);
+        }
+      };
+    
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<!-- Meta Tags -->
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Member Dashboard | SAS</title>
+	{% include 'base/includes/head.html' %}
+	<style>
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+				transform: translateY(-10px);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		@keyframes fadeOut {
+			from {
+				opacity: 1;
+				transform: translateY(0);
+			}
+
+			to {
+				opacity: 0;
+				transform: translateY(-10px);
+			}
+		}
+	</style>
+</head>
+<body>
+	<!-- Error Message -->
+	{% if messages %}
+	<div id="floating-messages" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+z-index: 1050; max-width: 90%; width: 400px;">
+		{% for message in messages %}
+		<div class="alert alert-dismissible fade show 
+        {% if message.tags == 'error' %}alert-danger
+        {% elif message.tags == 'success' %}alert-success
+        {% elif message.tags == 'info' %}alert-info
+        {% elif message.tags == 'warning' %}alert-warning
+        {% endif %}" role="alert" style="display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 15px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 10px; font-size: 16px; animation: fadeIn 0.5s ease-in-out;">
+
+			<span>{{ message }}</span>
+
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+		</div>
+		{% endfor %}
+	</div>
+	{% endif %}
+	<!-- Main Wrapper -->
+	<div class="main-wrapper">
+		{% include 'member/includes/navbar.html' %}
+
+		{% block content %}
+
+		{% endblock %}
+	</div>
+	<!-- /Main Wrapper -->
+	{% include 'base/includes/footer.html' %}
+	<script>
+		setTimeout(() => {
+			document.querySelectorAll('.alert').forEach(alert => {
+				alert.style.animation = "fadeOut 0.5s ease-in-out forwards";
+				setTimeout(() => alert.remove(), 500);
+			});
+		}, 4000); // Auto-dismiss after 4 seconds
+	</script>
+</body>
+</html>

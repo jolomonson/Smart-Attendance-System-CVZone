@@ -1,0 +1,184 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    <title>Claim Account | SAS</title>
+    {% include 'base/includes/head.html' %}
+</head>
+{% include 'userauth/errors/messages.html' %}
+<body class="bg-white">
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+        <div class="container-fuild">
+            <div class="w-100 overflow-hidden position-relative flex-wrap d-block vh-100">
+                <div class="row">
+                    <div class="col-lg-5">
+                        <div class="login-background position-relative d-lg-flex align-items-center justify-content-center d-none flex-wrap vh-100">
+                            <div class="authentication-card w-100 px-4">
+                                <div class="authen-overlay-item border w-100 text-center p-4">
+                                    <h2 class="text-white display-6 fw-bold">Welcoming you to a smarter way of church
+                                        management.</h2>
+                                    <div class="my-4 mx-auto authen-overlay-img">
+                                        <!-- Replace this with a church-related SVG/icon -->
+                                        <img src="{% static 'img/rccg-logo.png' %}" alt="Church Icon"
+                                            style="width: 80px;">
+                                    </div>
+                                    <p class="text-white fs-18 fw-semibold">Simplify attendance, enhance community
+                                        connection.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-7 col-md-12 col-sm-12">
+                        <div class="row justify-content-center align-items-center vh-100 overflow-auto flex-wrap">
+                            <div class="col-md-7 mx-auto d-flex flex-column justify-content-center" style="min-height: 90vh;">
+                                <form action="{% url 'claim-account' %}" method="POST" enctype="multipart/form-data">
+                                    {% csrf_token %}
+
+                                    <!-- Page Heading -->
+                                    <div class="text-center mb-4">
+                                        <img src="{% static 'img/default-face-recognition.jpg' %}"
+                                            class="img-fluid mb-2" alt="face-id" width="200">
+                                        <h2 class="mb-2">Verify Face ID</h2>
+                                        <p class="mb-0">Please capture your face to claim your account</p>
+                                    </div>
+
+                                    <!-- Face Capture Section -->
+                                    <div class="card mb-4 p-4 shadow-sm">
+                                        <h5 class="card-title fw-bold mb-4">Face Verification</h5>
+                                        <div class="row g-4">
+                                            <div class="col-md-6">
+                                                <video id="video" class="border rounded w-100" autoplay></video>
+                                                <canvas id="canvas" style="display: none;"></canvas>
+                                                <p id="message" class="text-success small mt-2"></p>
+                                                <button type="button" class="btn btn-outline-primary mt-2 me-2"
+                                                    id="capture" onclick="captureImage()" disabled>Capture
+                                                    Image</button>
+                                                <button type="button" class="btn btn-outline-secondary mt-2"
+                                                    id="retake" onclick="retakeImage()"
+                                                    style="display: none;">Retake Photo</button>
+                                                <input type="hidden" name="captured_image" id="capturedImage">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Captured Photo Preview</label>
+                                                <img id="capturedPreview" src="#" alt="Captured Image"
+                                                    class="img-fluid border rounded" style="display: none;" />
+                                            </div>
+                                        </div>
+
+                                        <div class="alert alert-warning mt-3 p-2 small" role="alert">
+                                            This photo will be used for face recognition and cannot be changed
+                                            after upload.
+                                        </div>
+                                    </div>
+
+                                    <div class="text-end">
+                                        <button type="submit" class="btn btn-primary px-4">Verify and
+                                            Continue</button>
+                                    </div>
+                                </form>
+
+                                <!-- New Member Redirect -->
+                                <div class="text-center mt-4">
+                                     <h6 class="fw-normal text-dark mb-0">
+                                        Have an account?
+                                        <a href="{% url 'login' %}" class="hover-a">Log in here</a>
+                                    </h6>
+                                    <br>
+                                    <h6 class="fw-normal text-dark mb-0">
+                                        Don’t have a temporary account?
+                                        <a href="{% url 'add-member' %}" class="hover-a">Create Member
+                                            Account</a>
+                                    </h6>
+                                </div>
+
+                                <!-- Modal for Feedback -->
+                                <div class="modal fade" id="faceLoadingModal" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content text-center p-4">
+                                            <div class="modal-body">
+                                                <div class="spinner-border text-primary" role="status"></div>
+                                                <p class="mt-3 fw-semibold text-dark">Checking your face against
+                                                    our database...</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Footer -->
+                                <div class="mt-5 pb-4 text-center">
+                                    <p class="mb-0 text-gray-9">Copyright &copy; 2025 - Mispar Technologies</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <script>
+                        const video = document.getElementById("video");
+                        const canvas = document.getElementById("canvas");
+                        const capturedPreview = document.getElementById("capturedPreview");
+                        const captureBtn = document.getElementById("capture");
+                        const retakeBtn = document.getElementById("retake");
+                        const message = document.getElementById("message");
+
+                        // Start webcam stream
+                        navigator.mediaDevices.getUserMedia({ video: true })
+                            .then((stream) => {
+                                video.srcObject = stream;
+                                captureBtn.disabled = false;
+                            })
+                            .catch((err) => {
+                                console.error("Webcam access denied:", err);
+                                message.textContent = "Webcam not accessible. Please allow camera access.";
+                            });
+
+                        function captureImage() {
+                            const ctx = canvas.getContext("2d");
+                            canvas.width = video.videoWidth;
+                            canvas.height = video.videoHeight;
+                            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                            const dataURL = canvas.toDataURL("image/jpeg");
+                            capturedPreview.src = dataURL;
+                            capturedPreview.style.display = "block";
+                            retakeBtn.style.display = "inline-block";
+                            message.textContent = "Face captured successfully.";
+
+                            // Convert base64 to Blob and append as file
+                            fetch(dataURL)
+                                .then(res => res.blob())
+                                .then(blob => {
+                                    const file = new File([blob], "captured_face.jpg", { type: "image/jpeg" });
+                                    const dataTransfer = new DataTransfer();
+                                    dataTransfer.items.add(file);
+                                    const fileInput = document.createElement("input");
+                                    fileInput.type = "file";
+                                    fileInput.name = "face";
+                                    fileInput.files = dataTransfer.files;
+                                    fileInput.style.display = "none";
+                                    document.querySelector("form").appendChild(fileInput);
+                                });
+                        }
+
+                        function retakeImage() {
+                            capturedPreview.src = "#";
+                            capturedPreview.style.display = "none";
+                            retakeBtn.style.display = "none";
+                            message.textContent = "";
+                        }
+
+                        document.querySelector("form").addEventListener("submit", function () {
+                            const modal = new bootstrap.Modal(document.getElementById("faceLoadingModal"));
+                            modal.show();
+                        });
+                    </script>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include 'base/includes/footer.html' %}
+</body>
+
+</html>

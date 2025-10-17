@@ -1,0 +1,749 @@
+{% load static %}
+<html lang="en">
+
+<head>
+	<!-- Meta Tags -->
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>SAS | Admin Dashboard</title>
+	{% include 'base/includes/head.html' %}
+	<!--Message modal-->
+	<style>
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+				transform: translateY(-10px);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		@keyframes fadeOut {
+			from {
+				opacity: 1;
+				transform: translateY(0);
+			}
+
+			to {
+				opacity: 0;
+				transform: translateY(-10px);
+			}
+		}
+	</style>
+	<!-- Blur Content-->
+	<style>
+	#todo-blur {
+		filter: blur(5px);
+		pointer-events: none; /* Prevent interaction */
+		user-select: none;   /* Prevent text selection */
+	}
+	</style>
+</head>
+
+<body>
+	{% include 'userauth/errors/messages.html' %}
+	<!-- Main Wrapper -->
+	<div class="main-wrapper">
+		{% include 'base/includes/navbar.html' %}
+		<!-- Page Wrapper -->
+		<div class="page-wrapper">
+			<div class="content">
+				<!-- Breadcrumb -->
+				<div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
+					<div class="my-auto mb-2">
+						<h2 class="mb-1">Admin Dashboard</h2>
+					</div>
+				</div>
+				<!-- /Breadcrumb -->
+
+				<!-- Welcome Wrap -->
+				<div class="card border-0">
+					<div class="card-body d-flex align-items-center justify-content-between flex-wrap pb-1">
+						<div class="d-flex align-items-center mb-3">
+							<span class="avatar avatar-xl flex-shrink-0">
+								{% if user.face_image %}
+									<img src="{{ user.face_image.url }}" class="rounded-circle" alt="User Image">
+								{% else %}
+									<img src="{% static 'img/default-profile.png' %}" class="rounded-circle" alt="Default Image">
+								{% endif %}
+							</span>
+
+							<div class="ms-3">
+								<h3 class="mb-2">Welcome Back, {{user.username}} <a href="javascript:void(0);"
+										class="edit-icon"><i class="ti ti-edit fs-14"></i></a></h3>
+								<p>{{today}}</p>
+							</div>
+						</div>
+						<div class="d-flex align-items-center flex-wrap mb-1">
+							<a href="{% url 'add-member' %}" class="btn btn-secondary btn-md me-2 mb-2"><i
+									class="ti ti-square-rounded-plus me-1"></i>Add
+								Memeber</a>
+							<a href="{% url 'manage-admin' %}" class="btn btn-primary btn-md mb-2"><i
+									class="ti ti-square-rounded-plus me-1"></i>Add
+								Admin</a>
+						</div>
+					</div>
+				</div>
+				<!-- /Welcome Wrap -->
+
+				<div class="row">
+					<!-- Widget Info -->
+					<div class="col-xxl-8 d-flex">
+						<div class="row flex-fill">
+							<!-- Attendance Overview -->
+							<div class="col-md-3 d-flex">
+								<div class="card flex-fill">
+									<div class="card-body">
+										<span class="avatar rounded-circle bg-primary mb-2">
+											<i class="ti ti-calendar-share fs-16"></i>
+										</span>
+										<h6 class="fs-13 fw-medium text-default mb-1">Attendance Overview</h6>
+										<h3 class="mb-3">{{ total_attended_today }}/{{ total_members }}
+											<span class="fs-12 fw-medium text-success">
+												<i class="fa-solid fa-caret-up me-1"></i>+2.1%
+											</span>
+										</h3>
+										<a href="{% url 'attendance-chart' %}" class="link-default">View Details</a>
+									</div>
+								</div>
+							</div>
+
+							<!-- Total Departments -->
+							<div class="col-md-3 d-flex">
+								<div class="card flex-fill">
+									<div class="card-body">
+										<span class="avatar rounded-circle bg-secondary mb-2">
+											<i class="ti ti-browser fs-16"></i>
+										</span>
+										<h6 class="fs-13 fw-medium text-default mb-1">Total No of Departments</h6>
+										<h3 class="mb-3">{{ total_departments }}</h3>
+										<a href="{% url 'department' %}" class="link-default">View All</a>
+									</div>
+								</div>
+							</div>
+
+							<!-- Total Admin -->
+							<div class="col-md-3 d-flex">
+								<div class="card flex-fill">
+									<div class="card-body">
+										<span class="avatar rounded-circle bg-info mb-2">
+											<i class="ti ti-users-group fs-16"></i>
+										</span>
+										<h6 class="fs-13 fw-medium text-default mb-1">Total No of Admin</h6>
+										<h3 class="mb-3">{{ total_admins }}</h3>
+										<a href="{% url 'manage-admin' %}" class="link-default">View All</a>
+									</div>
+								</div>
+							</div>
+
+							<!-- Total Members -->
+							<div class="col-md-3 d-flex">
+								<div class="card flex-fill">
+									<div class="card-body">
+										<span class="avatar rounded-circle bg-pink mb-2">
+											<i class="ti ti-checklist fs-16"></i>
+										</span>
+										<h6 class="fs-13 fw-medium text-default mb-1">Total No of Members</h6>
+										<h3 class="mb-3">{{ total_members }}</h3>
+										<a href="{% url 'members-list' %}" class="link-default">View All</a>
+									</div>
+								</div>
+							</div>
+
+							<!-- Average Attendance -->
+							<div class="col-md-3 d-flex">
+								<div class="card flex-fill">
+									<div class="card-body">
+										<span class="avatar rounded-circle bg-primary mb-2">
+											<i class="ti ti-calendar-share fs-16"></i>
+										</span>
+										<h6 class="fs-13 fw-medium text-default mb-1">Average Attendance</h6>
+										<h3 class="mb-3">{{ average_attendance }}</h3>
+									</div>
+								</div>
+							</div>
+
+							<!-- Active Departments -->
+							<div class="col-md-3 d-flex">
+								<div class="card flex-fill">
+									<div class="card-body">
+										<span class="avatar rounded-circle bg-secondary mb-2">
+											<i class="ti ti-browser fs-16"></i>
+										</span>
+										<h6 class="fs-13 fw-medium text-default mb-1">Active Departments Today</h6>
+										<h3 class="mb-3">{{ active_departments_today }}
+											<span class="fs-12 fw-medium text-danger">
+												<i class="fa-solid fa-caret-down me-1"></i>-2.1%
+											</span>
+										</h3>
+									</div>
+								</div>
+							</div>
+
+							<!-- Daily Active Admin -->
+							<div class="col-md-3 d-flex">
+								<div class="card flex-fill">
+									<div class="card-body">
+										<span class="avatar rounded-circle bg-info mb-2">
+											<i class="ti ti-users-group fs-16"></i>
+										</span>
+										<h6 class="fs-13 fw-medium text-default mb-1">Daily Active Admin</h6>
+										<h3 class="mb-3">{{active_admins_today}}
+											<span class="fs-12 fw-medium text-danger">
+												<i class="fa-solid fa-caret-down me-1"></i>-11.2%
+											</span>
+										</h3>
+									</div>
+								</div>
+							</div>
+
+							<!-- Daily Active Members -->
+							<div class="col-md-3 d-flex">
+								<div class="card flex-fill">
+									<div class="card-body">
+										<span class="avatar rounded-circle bg-pink mb-2">
+											<i class="ti ti-checklist fs-16"></i>
+										</span>
+										<h6 class="fs-13 fw-medium text-default mb-1">Daily Active Members</h6>
+										<h3 class="mb-3">{{ active_members_today }}/{{ total_members }}
+											<span class="fs-12 fw-medium text-success">
+												<i class="fa-solid fa-caret-up me-1"></i>+11.2%
+											</span>
+										</h3>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- /Widget Info -->
+
+					<!-- Members By Department -->
+					<div class="col-xxl-4 d-flex">
+						<div class="card flex-fill">
+							<div class="card-header pb-2 d-flex align-items-center justify-content-between flex-wrap">
+								<h5 class="mb-2">Attendance By Department</h5>
+								<div class="dropdown mb-2">
+									<a href="#" class="btn btn-white border btn-sm d-inline-flex align-items-center"
+										data-bs-toggle="dropdown">
+										<i class="ti ti-calendar me-1"></i>
+										{% if department_selected_filter == 'this_month' %}This Month
+										{% elif department_selected_filter == 'last_week' %}Last Week
+										{% else %}This Week{% endif %}
+									</a>
+									<ul class="dropdown-menu dropdown-menu-end p-2">
+										<li><a class="dropdown-item" href="?filter=this_month">This Month</a></li>
+										<li><a class="dropdown-item" href="?filter=this_week">This Week</a></li>
+										<li><a class="dropdown-item" href="?filter=last_week">Last Week</a></li>
+									</ul>
+								</div>
+							</div>
+							<div class="card-body">
+								{% if department_counts %}
+								<ul class="list-group mb-3">
+									{% for d in department_counts %}
+									<li class="list-group-item d-flex justify-content-between align-items-center">
+										{{ d.department_name }}
+										<span class="badge bg-primary rounded-pill">{{ d.total }}</span>
+									</li>
+									{% endfor %}
+								</ul>
+								{% else %}
+								<p class="text-muted">No data available for this period.</p>
+								{% endif %}
+								<p class="fs-13"><i class="ti ti-circle-filled me-2 fs-8 text-primary"></i>
+									Members updated from selected filter.
+								</p>
+							</div>
+						</div>
+					</div>
+					<!-- Members By Department -->
+				</div>
+				<div class="row">
+					<!-- Attendance Overview -->
+					<div class="col-xxl-6 col-xl-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-header pb-2 d-flex align-items-center justify-content-between flex-wrap">
+								<h5 class="mb-2">Attendance Overview</h5>
+								<div class="dropdown mb-2">
+									<a href="#" class="btn btn-white border btn-sm d-inline-flex align-items-center"
+										data-bs-toggle="dropdown">
+										<i class="ti ti-calendar me-1"></i>{{ selected_filter }}
+									</a>
+									<ul class="dropdown-menu dropdown-menu-end p-3">
+										<li><a class="dropdown-item" href="?filter=this_month">This Month</a></li>
+										<li><a class="dropdown-item" href="?filter=this_week">This Week</a></li>
+										<li><a class="dropdown-item" href="?filter=today">Today</a></li>
+									</ul>
+								</div>
+							</div>
+							<div class="card-body">
+								<div class="chartjs-wrapper-demo position-relative mb-4">
+									<canvas id="attendance" height="200"></canvas>
+									<div class="position-absolute text-center attendance-canvas">
+										<p class="fs-13 mb-1">Total Attendance Today</p>
+										<h3>{{ total_attended }}</h3>
+									</div>
+								</div>
+
+								<h6 class="mb-3">Status</h6>
+								<div class="d-flex align-items-center justify-content-between">
+									<p class="f-13 mb-2"><i class="ti ti-circle-filled text-success me-1"></i>Present
+									</p>
+									<p class="f-13 fw-medium text-gray-9 mb-2">{{ present_pct }}%</p>
+								</div>
+								<div class="d-flex align-items-center justify-content-between">
+									<p class="f-13 mb-2"><i class="ti ti-circle-filled text-secondary me-1"></i>Late</p>
+									<p class="f-13 fw-medium text-gray-9 mb-2">{{ late_pct }}%</p>
+								</div>
+								<div class="d-flex align-items-center justify-content-between mb-2">
+									<p class="f-13 mb-2"><i class="ti ti-circle-filled text-danger me-1"></i>Absent</p>
+									<p class="f-13 fw-medium text-gray-9 mb-2">{{ absent_pct }}%</p>
+								</div>
+
+								<div
+									class="bg-light br-5 box-shadow-xs p-2 pb-0 d-flex align-items-center justify-content-between flex-wrap">
+									<div class="d-flex align-items-center">
+										<p class="mb-2 me-2">Total Absentees</p>
+										<div class="avatar-list-stacked avatar-group-sm mb-2">
+											{% for user in absentees|slice:":4" %}
+											<span class="avatar avatar-rounded">
+												<img class="border border-white"
+													src="{{ user.profile_picture.url|default:'https://ui-avatars.com/api/?name='|add:user.first_name }}"
+													alt="img">
+											</span>
+											{% endfor %}
+											{% if absentees|length > 4 %}
+											<a class="avatar bg-primary avatar-rounded text-fixed-white fs-10"
+												href="javascript:void(0);">
+												+{{ absentees|length|add:"-4" }}
+											</a>
+											{% endif %}
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- /Attendance Overview -->
+
+					<!-- Attendance Status -->
+					<div class="col-xxl-6 col-xl-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-header pb-2 d-flex align-items-center justify-content-between flex-wrap">
+								<h5 class="mb-2">Attendance Status</h5>
+								<form method="get" class="d-flex gap-2 mb-3">
+									<select name="department" class="form-select form-select-sm">
+										<option value="">All Departments</option>
+										{% for dept in departments %}
+											<option value="{{ dept.id }}" {% if dept.id|stringformat:"s" == selected_department %}selected{% endif %}>{{ dept.name }}</option>
+										{% endfor %}
+									</select>
+
+									<input type="date" name="date" value="{{ selected_date }}" class="form-control form-control-sm" />
+
+									<button type="submit" class="btn btn-primary btn-sm">Filter</button>
+								</form>
+							</div>
+							<div class="card-body">
+								<div>
+								{% for attendance in attendances %}
+								<div class="d-flex align-items-center justify-content-between mb-3 p-2 border border-dashed br-5">
+									<div class="d-flex align-items-center">
+										<a href="javascript:void(0);" class="avatar flex-shrink-0">
+											<img src="{{attendance.member.face_image.url}}" class="rounded-circle border border-2" alt="img">
+										</a>
+										<div class="ms-2">
+											<h6 class="fs-14 fw-medium text-truncate">
+												{{ attendance.member.first_name }} {{ attendance.member.last_name }}
+											</h6>
+											<p class="fs-13">{{ attendance.department.name }}</p>
+										</div>
+									</div>
+									<div class="d-flex align-items-center">
+										<a href="javascript:void(0);" class="link-default me-2"><i class="ti ti-clock-share"></i></a>
+										<span class="fs-10 fw-medium d-inline-flex align-items-center badge badge-success">
+											<i class="ti ti-circle-filled fs-5 me-1"></i>{{ attendance.time }}
+										</span>
+									</div>
+									{{ attendance.date }}
+								</div>
+								{% empty %}
+								<p class="text-muted">No attendance records found.</p>
+								{% endfor %}
+							</div>
+
+							<a href="{% url 'attendance-table' %}" class="btn btn-light btn-md w-100">View All Attendance</a>
+
+							</div>
+						</div>
+					</div>
+					<!-- Attendance Status -->
+				</div>
+				<div class="row">
+					<!-- Members -->
+					<div class="col-xxl-6 col-xl-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-header pb-2 d-flex align-items-center justify-content-between flex-wrap">
+								<h5 class="mb-2">Members</h5>
+								<a href="{% url 'members-list' %}" class="btn btn-light btn-md mb-2">View All</a>
+							</div>
+							<div class="card-body p-0">
+								<div class="table-responsive">
+									<table class="table table-nowrap mb-0">
+										<thead>
+											<tr>
+												<th>Name</th>
+												<th>Department</th>
+												<th>Date Joined</th>
+											</tr>
+										</thead>
+										<tbody>
+											{% for member in recent_members %}
+											<tr>
+												<td>
+													<div class="d-flex align-items-center">
+														<a href="javascript:void(0);" class="avatar">
+															<img src="{% if member.face_image %}{{ member.face_image.url }}{% else %}{% static 'img/users/default-avatar.png' %}{% endif %}"
+																class="img-fluid rounded-circle" alt="img">
+														</a>
+														<div class="ms-2">
+															<h6 class="fw-medium">
+																<a href="javascript:void(0);">{{ member.first_name }} {{ member.last_name }}</a>
+															</h6>
+															<span class="fs-12">{{ member.department.name|default:"No Department" }}</span>
+														</div>
+													</div>
+												</td>
+												<td>
+													<span class="badge badge-secondary-transparent badge-xs">
+														{{ member.department.name|default:"N/A" }}
+													</span>
+												</td>
+												<td>
+													<span class="badge badge-dark-transparent badge-xs">
+														{{ member.date_joined }}
+													</span>
+												</td>
+											</tr>
+											{% empty %}
+											<tr>
+												<td colspan="2" class="text-center">No recent members found.</td>
+											</tr>
+											{% endfor %}
+										</tbody>
+
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- /Members -->
+
+					<!-- Todo -->
+					<div class="col-xxl-6 col-xl-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-header pb-2 d-flex align-items-center justify-content-between flex-wrap">
+								<h5 class="mb-2">Todo (coming soon)</h5>
+								<div class="d-flex align-items-center" id="todo-blur">
+									<div class="dropdown mb-2 me-2">
+										<a href="javascript:void(0);"
+											class="btn btn-white border btn-sm d-inline-flex align-items-center"
+											data-bs-toggle="dropdown">
+											<i class="ti ti-calendar me-1"></i>Today
+										</a>
+										<ul class="dropdown-menu  dropdown-menu-end p-3">
+											<li>
+												<a href="javascript:void(0);" class="dropdown-item rounded-1">This
+													Month</a>
+											</li>
+											<li>
+												<a href="javascript:void(0);" class="dropdown-item rounded-1">This
+													Week</a>
+											</li>
+											<li>
+												<a href="javascript:void(0);" class="dropdown-item rounded-1">Today</a>
+											</li>
+										</ul>
+									</div>
+									<a href="#"
+										class="btn btn-primary btn-icon btn-xs rounded-circle d-flex align-items-center justify-content-center p-0 mb-2"
+										data-bs-toggle="modal" data-bs-target="#add_todo"><i
+											class="ti ti-plus fs-16"></i></a>
+								</div>
+							</div>
+							<div class="card-body" id="todo-blur">
+								<div class="d-flex align-items-center todo-item border p-2 br-5 mb-2">
+									<i class="ti ti-grid-dots me-2"></i>
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox" id="todo1">
+										<label class="form-check-label fw-medium" for="todo1">Add Holidays</label>
+									</div>
+								</div>
+								<div class="d-flex align-items-center todo-item border p-2 br-5 mb-2">
+									<i class="ti ti-grid-dots me-2"></i>
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox" id="todo2">
+										<label class="form-check-label fw-medium" for="todo2">Add Meeting to
+											Client</label>
+									</div>
+								</div>
+								<div class="d-flex align-items-center todo-item border p-2 br-5 mb-2">
+									<i class="ti ti-grid-dots me-2"></i>
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox" id="todo3">
+										<label class="form-check-label fw-medium" for="todo3">Chat with Adrian</label>
+									</div>
+								</div>
+								<div class="d-flex align-items-center todo-item border p-2 br-5 mb-2">
+									<i class="ti ti-grid-dots me-2"></i>
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox" id="todo4">
+										<label class="form-check-label fw-medium" for="todo4">Management Call</label>
+									</div>
+								</div>
+								<div class="d-flex align-items-center todo-item border p-2 br-5 mb-2">
+									<i class="ti ti-grid-dots me-2"></i>
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox" id="todo5">
+										<label class="form-check-label fw-medium" for="todo5">Add Payroll</label>
+									</div>
+								</div>
+								<div class="d-flex align-items-center todo-item border p-2 br-5 mb-0">
+									<i class="ti ti-grid-dots me-2"></i>
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox" id="todo6">
+										<label class="form-check-label fw-medium" for="todo6">Add Policy for Increment
+										</label>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- /Todo -->
+				</div>
+				<div class="row">
+					<!-- Recent Activities -->
+					<div class="col-xxl-12 col-xl-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-header pb-2 d-flex align-items-center justify-content-between flex-wrap">
+								<h5 class="mb-2">Recent Activities (coming soon)</h5>
+							</div>
+							<div class="card-body" id="todo-blur">
+								<div class="recent-item">
+									<div class="d-flex justify-content-between">
+										<div class="d-flex align-items-center w-100">
+											<a href="javscript:void(0);" class="avatar  flex-shrink-0">
+												<img src="{% static 'img/users/user-38.jpg' %}" class="rounded-circle"
+													alt="img">
+											</a>
+											<div class="ms-2 flex-fill">
+												<div class="d-flex align-items-center justify-content-between">
+													<h6 class="fs-medium text-truncate"><a
+															href="javscript:void(0);">Matt Morgan</a></h6>
+													<p class="fs-13">05:30 PM</p>
+												</div>
+												<p class="fs-13">Added New Project <span class="text-primary">HRMS
+														Dashboard</span></p>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="recent-item">
+									<div class="d-flex justify-content-between">
+										<div class="d-flex align-items-center w-100">
+											<a href="javscript:void(0);" class="avatar  flex-shrink-0">
+												<img src="{% static 'img/users/user-01.jpg' %}" class="rounded-circle"
+													alt="img">
+											</a>
+											<div class="ms-2 flex-fill">
+												<div class="d-flex align-items-center justify-content-between">
+													<h6 class="fs-medium text-truncate"><a href="javscript:void(0);">Jay
+															Ze</a></h6>
+													<p class="fs-13">05:00 PM</p>
+												</div>
+												<p class="fs-13">Commented on Uploaded Document</p>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="recent-item">
+									<div class="d-flex justify-content-between">
+										<div class="d-flex align-items-center w-100">
+											<a href="javscript:void(0);" class="avatar  flex-shrink-0">
+												<img src="{% static 'img/users/user-19.jpg' %}" class="rounded-circle"
+													alt="img">
+											</a>
+											<div class="ms-2 flex-fill">
+												<div class="d-flex align-items-center justify-content-between">
+													<h6 class="fs-medium text-truncate"><a
+															href="javscript:void(0);">Mary Donald</a></h6>
+													<p class="fs-13">05:30 PM</p>
+												</div>
+												<p class="fs-13">Approved Task Projects</p>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="recent-item">
+									<div class="d-flex justify-content-between">
+										<div class="d-flex align-items-center w-100">
+											<a href="javscript:void(0);" class="avatar  flex-shrink-0">
+												<img src="{% static 'img/users/user-11.jpg' %}" class="rounded-circle"
+													alt="img">
+											</a>
+											<div class="ms-2 flex-fill">
+												<div class="d-flex align-items-center justify-content-between">
+													<h6 class="fs-medium text-truncate"><a
+															href="javscript:void(0);">George David</a></h6>
+													<p class="fs-13">06:00 PM</p>
+												</div>
+												<p class="fs-13">Requesting Access to Module Tickets</p>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="recent-item">
+									<div class="d-flex justify-content-between">
+										<div class="d-flex align-items-center w-100">
+											<a href="javscript:void(0);" class="avatar  flex-shrink-0">
+												<img src="{% static 'img/users/user-20.jpg' %}" class="rounded-circle"
+													alt="img">
+											</a>
+											<div class="ms-2 flex-fill">
+												<div class="d-flex align-items-center justify-content-between">
+													<h6 class="fs-medium text-truncate"><a
+															href="javscript:void(0);">Aaron Zeen</a></h6>
+													<p class="fs-13">06:30 PM</p>
+												</div>
+												<p class="fs-13">Downloaded App Reportss</p>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="recent-item">
+									<div class="d-flex justify-content-between">
+										<div class="d-flex align-items-center w-100">
+											<a href="javscript:void(0);" class="avatar  flex-shrink-0">
+												<img src="{% static 'img/users/user-08.jpg' %}" class="rounded-circle"
+													alt="img">
+											</a>
+											<div class="ms-2 flex-fill">
+												<div class="d-flex align-items-center justify-content-between">
+													<h6 class="fs-medium text-truncate"><a
+															href="javscript:void(0);">Hendry Daniel</a></h6>
+													<p class="fs-13">05:30 PM</p>
+												</div>
+												<p class="fs-13">Completed New Project <span>HMS</span></p>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- /Recent Activities -->
+				</div>
+			</div>
+		</div>
+		<!-- /Page Wrapper -->
+		<!-- Add Todo -->
+		<div class="modal fade" id="add_todo">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h4 class="modal-title">Add New Todo</h4>
+						<button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal"
+							aria-label="Close">
+							<i class="ti ti-x"></i>
+						</button>
+					</div>
+					<form action="https://smarthr.dreamstechnologies.com/html/template/index.html">
+						<div class="modal-body">
+							<div class="row">
+								<div class="col-12">
+									<div class="mb-3">
+										<label class="form-label">Todo Title</label>
+										<input type="text" class="form-control">
+									</div>
+								</div>
+								<div class="col-6">
+									<div class="mb-3">
+										<label class="form-label">Tag</label>
+										<select class="select">
+											<option>Select</option>
+											<option>Internal</option>
+											<option>Projects</option>
+											<option>Meetings</option>
+											<option>Reminder</option>
+										</select>
+									</div>
+								</div>
+								<div class="col-6">
+									<div class="mb-3">
+										<label class="form-label">Priority</label>
+										<select class="select">
+											<option>Select</option>
+											<option>Medium</option>
+											<option>High</option>
+											<option>Low</option>
+										</select>
+									</div>
+								</div>
+								<div class="col-lg-12">
+									<div class="mb-3">
+										<label class="form-label">Descriptions</label>
+										<div class="summernote"></div>
+									</div>
+								</div>
+								<div class="col-12">
+									<div class="mb-3">
+										<label class="form-label">Add Assignee</label>
+										<select class="select">
+											<option>Select</option>
+											<option>Sophie</option>
+											<option>Cameron</option>
+											<option>Doris</option>
+											<option>Rufana</option>
+										</select>
+									</div>
+								</div>
+								<div class="col-12">
+									<div class="mb-0">
+										<label class="form-label">Status</label>
+										<select class="select">
+											<option>Select</option>
+											<option>Completed</option>
+											<option>Pending</option>
+											<option>Onhold</option>
+											<option>Inprogress</option>
+										</select>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<button type="button" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</button>
+							<button type="submit" class="btn btn-primary">Add New Todo</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<!-- /Add Todo -->
+	</div>
+	<!-- /Main Wrapper -->
+	<script>
+		setTimeout(() => {
+			document.querySelectorAll('.alert').forEach(alert => {
+				alert.style.animation = "fadeOut 0.5s ease-in-out forwards";
+				setTimeout(() => alert.remove(), 500);
+			});
+		}, 4000); // Auto-dismiss after 4 seconds
+	</script>
+	{% include 'base/includes/footer.html' %}
+</body>
+
+</html>

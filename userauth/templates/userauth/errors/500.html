@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+	<title>500 | Error Page</title>
+	{% include 'base/includes/head.html' %}
+
+</head>
+
+<body class="bg-linear-gradiant">
+
+	<!-- Main Wrapper -->
+	<div class="main-wrapper">
+
+		<div class="container">
+			<div>
+				<div class="row justify-content-center align-items-center">
+					<div class="col-md-8 d-flex justify-content-center align-items-center mx-auto">
+						<div>
+							<br><br>
+                            <!-- Logo -->
+                            <div class="sidebar-logo">
+                                <a href="{% url 'home' %}"
+                                    style="display: flex; justify-content: center; align-items: center;">
+                                    <img src="{% static 'img/rccg-logo.png' %}" alt="rccg-logo" width="100" height="100">
+                                </a>
+                            </div>
+                            <!-- /Logo -->
+							<div class="error-images mb-4">
+								<img src="https://smarthr.dreamstechnologies.com/html/template/assets/img/bg/error-500.svg" alt="image" class="img-fluid">
+							</div>
+							<div class="text-center">
+								<h1 class="mb-3">Oops, something went wrong</h1>
+								<p class="fs-16 text-center">Server Error 500. We apologise and are fixing the <br> problem. Please try again at a  later stage</p>
+								<div class="d-flex justify-content-center pb-4">
+									<a href="{% url 'home' %}" class="btn btn-primary d-flex align-items-center "><i class="ti ti-arrow-left me-2"></i>Back to Dashboard</a>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- /Main Wrapper -->
+
+	{% include 'base/includes/footer.html' %}
+</html>

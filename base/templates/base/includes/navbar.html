@@ -1,0 +1,76 @@
+{% load static %}
+<!-- Header -->
+{% include 'base/includes/header.html' %}
+<!-- /Header -->
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+    <!-- Logo -->
+    <div class="sidebar-logo">
+        <a href="{% url 'home' %}" style="display: flex; justify-content: center; align-items: center;">
+            <img src="{% static 'img/rccg-logo.png' %}" alt="rccg-logo" width="50" height="50">
+        </a>
+    </div>
+    <!-- /Logo -->
+
+    <div class="sidebar-inner slimscroll">
+        <div id="sidebar-menu" class="sidebar-menu">
+            <ul>
+                <li class="menu-title"><span>MAIN MENU</span></li>
+
+                <li>
+                    <a href="{% url 'home' %}">
+                        <i class="ti ti-dashboard me-2"></i><span>Admin Dashboard</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{% url 'manage-admin' %}">
+                        <i class="ti ti-user-cog me-2"></i><span>Manage Admin</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'department' %}">
+                        <i class="ti ti-building-community me-2"></i><span>Departments</span>
+                    </a>
+                </li>
+
+                <li class="menu-title"><span>ATTENDANCE</span></li>
+
+                {% if request.user.role == 'ushering_head_admin' or request.user.role == 'usher_admin' %}
+                <li>
+                    <a href="{% url 'take-attendance' %}">
+                        <i class="ti ti-edit me-2"></i><span>Take Attendance</span>
+                    </a>
+                </li>
+                {% endif %}
+                <li><a href="{% url 'attendance-admin' %}"><i class="ti ti-shield-check me-2"></i>Admin Attendance</a></li>
+                <!--<li><a href="#"><i class="ti ti-users-group me-2"></i>Department Attendance</a></li>-->
+                <li><a href="{% url 'attendance-table' %}"><i class="ti ti-table me-2"></i>Attendance Table</a></li>
+                <li><a href="{% url 'attendance-chart' %}"><i class="ti ti-chart-bar me-2"></i>Attendance Chart</a></li>
+
+                <li class="menu-title"><span>MEMBER DASHBOARD</span></li>
+                <li>
+                    <a href="{% url 'add-member' %}">
+                        <i class="ti ti-edit me-2"></i>Add Member
+                    </a>
+                </li>
+
+                {% if request.user.role == 'super_admin' or request.user.role == 'parish_pastor' or request.user.role == 'ushering_head_admin' %}
+                <li>
+                    <a href="{% url 'members-grid' %}"><i class="ti ti-grid-dots me-2"></i>Members Grid
+                    </a>
+                </li>
+                {% endif %}
+
+                <li class="menu-title"><span>PAGES</span></li>
+                <li>
+                    <a href="{% url 'gallery' %}">
+                        <i class="ti ti-photo me-2"></i>Gallery
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+<!-- /Sidebar -->

@@ -1,0 +1,62 @@
+{% if messages %}
+  <div id="messages" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1050; max-width: 90%; width: 400px;">
+    {% for message in messages %}
+      <div class="alert 
+        {% if message.tags == 'error' %}alert-danger-custom
+        {% elif message.tags == 'success' %}alert-success-custom
+        {% elif message.tags == 'info' %}alert-info-custom
+        {% elif message.tags == 'warning' %}alert-warning-custom
+        {% else %}alert-secondary-custom{% endif %}
+        alert-dismissible fade show" 
+        role="alert">
+        
+        <span style="font-weight: 600;">{{ message }}</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  </div>
+
+  <style>
+    /* Custom high-contrast alert styles */
+    .alert-danger-custom {
+      background-color: #dc3545; /* Bootstrap red */
+      color: #fff; 
+      border: 1px solid #b02a37;
+      padding: 12px 16px; 
+      border-radius: 6px; 
+      font-size: 15px; 
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    }
+    .alert-success-custom {
+      background-color: #198754;
+      color: #fff;
+      border: 1px solid #146c43;
+    }
+    .alert-info-custom {
+      background-color: #0dcaf0;
+      color: #000;
+      border: 1px solid #0aa2c0;
+    }
+    .alert-warning-custom {
+      background-color: #ffc107;
+      color: #000;
+      border: 1px solid #d39e00;
+    }
+    .alert-secondary-custom {
+      background-color: #6c757d;
+      color: #fff;
+      border: 1px solid #565e64;
+    }
+  </style>
+
+  <script>
+    // Auto-dismiss alert after 4 seconds
+    setTimeout(() => {
+      document.querySelectorAll('#messages .alert').forEach(alert => {
+        alert.classList.remove('show');
+        alert.classList.add('fade');
+        setTimeout(() => alert.remove(), 500);
+      });
+    }, 4000);
+  </script>
+{% endif %}

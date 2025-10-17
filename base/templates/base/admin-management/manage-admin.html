@@ -1,0 +1,439 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+	<meta name="description" content="Smarthr - Bootstrap Admin Template">
+	<meta name="keywords" content="admin, estimates, bootstrap, business, html5, responsive, Projects">
+	<meta name="author" content="Dreams technologies - Bootstrap Admin Template">
+	<meta name="robots" content="noindex, nofollow">
+	<title>RCCG | Usher Roles</title>
+
+	<!-- Favicon -->
+	<link rel="shortcut icon" type="image/x-icon" href="{% static 'img/favicon.png' %}">
+
+	{% include 'base/includes/head.html' %}
+</head>
+
+<body>
+	<!-- Main Wrapper -->
+	<div class="main-wrapper">
+
+		{% include 'base/includes/navbar.html' %}
+		<!-- Page Wrapper -->
+		<div class="page-wrapper cardhead">
+			<div class="content">
+				<!-- Page Header -->
+				<div class="page-header">
+					<div class="row">
+						<div class="col">
+							<h3 class="page-title">Admin Management</h3>
+						</div>
+					</div>
+				</div>
+				<!-- /Page Header -->
+				<!-- Create and Manage Usher Form -->
+				<div class="row">
+					<div class="col-md-12">
+						<div class="card">
+							<div class="card-header">
+								<h5 class="card-title">Create Admin Account</h5>
+							</div>
+							<div class="card-body">
+								<form method="post" action="{% url 'manage-admin' %}" id="create-admin-form">
+									{% csrf_token %}
+									<input type="hidden" name="role" id="role_hidden">
+
+									<!-- Email -->
+									<div class="mb-3">
+										<label for="email" class="form-label">User Email</label>
+										<input type="email" class="form-control" id="email" name="email" required>
+									</div>
+
+									<!-- Department Dropdown -->
+									<div class="mb-3">
+										<label for="department" class="form-label">Department</label>
+										<select id="department" class="form-select" name="department" required>
+											<option value="">Select Department</option>
+											{% for dept in departments %}
+											<option value="{{ dept.id }}"
+												data-roles="{{ dept.allowed_roles|join:',' }}">{{ dept.name }}</option>
+											{% endfor %}
+										</select>
+									</div>
+
+									<!-- Role Field Area (Auto-filled or dropdown based on department) -->
+									<div class="mb-3" id="roleContainer">
+										<!-- Placeholder to inject either readonly input or select dropdown -->
+										<label for="role_display" class="form-label">Role</label>
+										<input type="text" class="form-control" id="role_display"
+											placeholder="Select a department first" readonly>
+									</div>
+
+									<!-- Submit -->
+									<button type="submit" class="btn btn-warning">Create Admin Role</button>
+								</form>
+								<!-- Messages -->
+								{% if messages %}
+								<div class="container mt-3">
+									{% for message in messages %}
+									<div class="alert
+										{% if message.tags == 'error' %}alert-danger
+										{% elif message.tags == 'success' %}alert-success
+										{% elif message.tags == 'info' %}alert-info
+										{% elif message.tags == 'warning' %}alert-warning
+										{% endif %}" role="alert">
+										{{ message }}
+									</div>
+									{% endfor %}
+								</div>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					<div class="col-xl-12">
+						<div class="card">
+							<div class="card-header d-flex justify-content-between align-items-center">
+								<div class="card-title mb-0">
+									Admin Details
+								</div>
+								<div class="d-flex">
+									<div class="me-2">
+										<input type="text" id="emailSearch" class="form-control form-control-sm"
+											placeholder="Search by email...">
+									</div>
+									<div class="me-2">
+										<select id="departmentFilter" class="form-select form-select-sm">
+											<option value="">All Departments</option>
+											<option value="Security">Security</option>
+											<option value="Administration">Administration</option>
+											<option value="Ushering">Ushering</option>
+											<option value="Media">Media</option>
+										</select>
+									</div>
+									<div>
+										<select id="roleFilter" class="form-select form-select-sm">
+											<option value="">All Roles</option>
+											<option value="super_admin">Super Admin</option>
+											<option value="parish_pastor">Pastor Admin</option>
+											<option value="ushering_head_admin">Ushering Head Admin</option>
+											<option value="department_head">Department Head</option>
+											<option value="usher_admin">Usher Admin</option>
+										</select>
+									</div>
+								</div>
+							</div>
+							<div class="card-body">
+								<div class="table-responsive">
+									<table class="table text-nowrap table-bordered table-striped table-hover">
+										<thead>
+											<tr>
+												<th scope="col">ID</th>
+												<th>Profile picture</th>
+												<th scope="col">Username</th>
+												<th scope="col">Full name</th>
+												<th scope="col">Email address</th>
+												<th scope="col">Role</th>
+												<th scope="col">Date Joined</th>
+												<th scope="col">Time</th>
+												<th scope="col">Department</th>
+												<th scope="col">Action</th>
+											</tr>
+										</thead>
+										<tbody>
+											{% for admin in admins %}
+											<tr>
+												<td>{{ admin.id }}</td>
+												<td style="text-align: center;">
+													{% if admin.face_image %}
+													<img src="{{ admin.face_image.url }}" alt="Face Image"
+														class="img-thumbnail"
+														style="width: 50px; height: 50px; border-radius: 50%; transition: transform 0.3s ease; cursor: pointer;"
+														onmouseover="this.style.transform='scale(3)'"
+														onmouseout="this.style.transform='scale(1)'">
+													{% elif admin.captured_image %}
+													<img src="{{ admin.captured_image.url }}" alt="Face Image"
+														class="img-thumbnail"
+														style="width: 50px; height: 50px; border-radius: 50%; transition: transform 0.3s ease; cursor: pointer;"
+														onmouseover="this.style.transform='scale(3)'"
+														onmouseout="this.style.transform='scale(1)'">
+													{% else %}
+													<img src="{% static 'img/default-profile.jpg' %}" alt="Face Image"
+														class="img-thumbnail"
+														style="width: 50px; height: 50px; border-radius: 50%; transition: transform 0.3s ease; cursor: pointer;"
+														onmouseover="this.style.transform='scale(3)'"
+														onmouseout="this.style.transform='scale(1)'">
+													{% endif %}
+												</td>
+												<td>{{ admin.username }}</td>
+												<td>{{ admin.first_name }} {{ admin.last_name}}</td>
+												<td>{{admin.email}}</td>
+												<td>{{admin.role}}</td>
+												<td>{{ admin.date_joined|date:"M d, Y" }}</td>
+												<td>{{ admin.date_joined|time}}</td>
+												<td>{{admin.department}}</td>
+												<td>
+													<a href="#" class="text-primary me-2 edit-btn" title="Edit"
+														data-bs-toggle="modal" data-bs-target="#editAdminModal"
+														data-user-id="{{ admin.id }}"
+														data-user-email="{{ admin.email }}"
+														data-user-department-id="{{ admin.department.id }}"
+														data-user-role="{{ admin.role }}">
+														<i class="ti ti-edit"></i>
+													</a>
+
+
+													<a href="#" class="text-danger me-2 delete-btn" title="Delete"
+														data-bs-toggle="modal" data-bs-target="#deleteAdminModal"
+														data-user-id="{{ admin.id }}"
+														data-user-email="{{ admin.email }}">
+														<i class="ti ti-trash"></i>
+													</a>
+
+												</td>
+											</tr>
+											{% endfor %}
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+						<!-- Edit Admin Modal -->
+						<div class="modal fade" id="editAdminModal" tabindex="-1" aria-labelledby="editAdminLabel" aria-hidden="true">
+							<div class="modal-dialog">
+								<div class="modal-content">
+									<form id="editAdminForm" method="post">
+										{% csrf_token %}
+										<div class="modal-header">
+											{% if admin.profile_picture %}
+											<img src="{{ admin.profile_picture.url }}" alt="Profile Image"
+												class="img-thumbnail" style="width: 50px; height: 50px; border-radius: 50%; transition: transform 0.3s ease; cursor: pointer;"
+												onmouseover="this.style.transform='scale(3)'" onmouseout="this.style.transform='scale(1)'">
+											{% else %}
+											<img src="{% static 'img/default-profile.jpg' %}" alt="Default Image"
+												class="img-thumbnail" style="width: 50px; height: 50px; border-radius: 50%; transition: transform 0.3s ease; cursor: pointer;"
+												onmouseover="this.style.transform='scale(3)'" onmouseout="this.style.transform='scale(1)'">
+											{% endif %}
+											<h5 class="modal-title ms-3" id="editAdminLabel">Edit Admin</h5>
+											<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+										</div>
+						
+										<div class="modal-body">
+											<input type="hidden" id="userIdInput" name="admin_id">
+						
+											<!-- Email -->
+											<div class="mb-3">
+												<label class="form-label">Email address</label>
+												<input type="email" class="form-control" id="adminEmail" name="email" disabled>
+											</div>
+						
+											<!-- Department -->
+											<div class="mb-3">
+												<label for="departmentSelect" class="form-label">Select new department</label>
+												<select class="form-select" id="departmentSelect" name="department" required>
+													<option value="">Select Department</option>
+													{% for dept in departments %}
+													<option value="{{ dept.id }}" data-roles="{{ dept.allowed_roles|join:',' }}">{{ dept.name }}</option>
+													{% endfor %}
+												</select>
+											</div>
+						
+											<!-- Role (dynamic) -->
+											<div class="mb-3" id="roleContainerEdit">
+												<label for="role_display_edit" class="form-label">Role</label>
+												<input type="text" class="form-control" id="role_display_edit" name="role" placeholder="Select a department first" readonly>
+												<input type="hidden" id="edit_role_hidden" name="role">
+											</div>
+										</div>
+						
+										<div class="modal-footer">
+											<button type="submit" class="btn btn-primary">Save changes</button>
+										</div>
+									</form>
+								</div>
+							</div>
+						</div>
+						
+						<!--Delete admin modal-->
+						<div class="modal fade" id="deleteAdminModal" tabindex="-1" aria-labelledby="deleteAdminLabel"
+							aria-hidden="true">
+							<div class="modal-dialog">
+								<div class="modal-content">
+									<form id="deleteAdminForm" method="post">
+										{% csrf_token %}
+										<div class="modal-header">
+											{% if admin.profile_picture %}
+											<img src="{{ admin.profile_picture.url }}" alt="Profile Image"
+												class="img-thumbnail"
+												style="width: 50px; height: 50px; border-radius: 50%; transition: transform 0.3s ease; cursor: pointer;"
+												onmouseover="this.style.transform='scale(3)'"
+												onmouseout="this.style.transform='scale(1)'">
+											{% else %}
+											<img src="{% static 'img/default-profile.jpg' %}" alt="Default Image"
+												class="img-thumbnail"
+												style="width: 50px; height: 50px; border-radius: 50%; transition: transform 0.3s ease; cursor: pointer;"
+												onmouseover="this.style.transform='scale(3)'"
+												onmouseout="this.style.transform='scale(1)'">
+											{% endif %}
+											<h5 class="modal-title ms-3" id="deleteAdminLabel">Delete Admin</h5>
+											<button type="button" class="btn-close" data-bs-dismiss="modal"
+												aria-label="Close"></button>
+										</div>
+
+										<div class="modal-body">
+											<input type="hidden" id="userIdInput" name="admin_id">
+											<p style="text-align: center;"><i class="ti ti-warning"></i>Are you sure you
+												want to delete this user, this action cannot be reversed</p>
+											<div class="mb-3">
+												<label class="form-label">Email address</label>
+												<input type="email" class="form-control" id="adminEmail" name="email"
+													value="{{admin.email}}" disabled>
+											</div>
+										</div>
+										<div class="modal-footer">
+											<button type="submit" class="btn btn-primary">Delete Admin</button>
+										</div>
+									</form>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<script>
+				document.addEventListener("DOMContentLoaded", function () {
+					// ----------------- CREATE ADMIN -----------------
+					const createDeptSelect = document.getElementById('department');
+					const createRoleContainer = document.getElementById('roleContainer');
+					const createRoleHidden = document.getElementById('role_hidden');
+
+					function formatRoleName(role) {
+						return role.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+					}
+
+					function handleRoleDisplay(rolesData, container, hiddenInput) {
+						container.innerHTML = '';
+
+						if (!rolesData) return;
+
+						const roles = rolesData.split(',').map(role => role.trim()).filter(Boolean);
+
+						const label = document.createElement('label');
+						label.className = "form-label";
+						label.innerText = "Role";
+						container.appendChild(label);
+
+						if (roles.length === 1) {
+							const roleInput = document.createElement('input');
+							roleInput.type = 'text';
+							roleInput.className = 'form-control';
+							roleInput.id = 'role_display';
+							roleInput.value = formatRoleName(roles[0]);
+							roleInput.readOnly = true;
+
+							container.appendChild(roleInput);
+							hiddenInput.value = roles[0];
+
+						} else if (roles.length > 1) {
+							const roleSelect = document.createElement('select');
+							roleSelect.className = 'form-select';
+							roleSelect.id = 'role_display';
+
+							const defaultOption = document.createElement('option');
+							defaultOption.value = '';
+							defaultOption.textContent = 'Select Role';
+							roleSelect.appendChild(defaultOption);
+
+							roles.forEach(role => {
+								const option = document.createElement('option');
+								option.value = role;
+								option.textContent = formatRoleName(role);
+								roleSelect.appendChild(option);
+							});
+
+							roleSelect.addEventListener('change', function () {
+								hiddenInput.value = this.value;
+							});
+
+							container.appendChild(roleSelect);
+							hiddenInput.value = '';
+						}
+					}
+
+					if (createDeptSelect) {
+						createDeptSelect.addEventListener('change', function () {
+							const selectedOption = this.options[this.selectedIndex];
+							const rolesData = selectedOption.getAttribute('data-roles');
+							handleRoleDisplay(rolesData, createRoleContainer, createRoleHidden);
+						});
+					}
+
+					// ----------------- EDIT ADMIN -----------------
+					const editDeptSelect = document.getElementById('departmentSelect');
+					const editRoleContainer = document.getElementById('roleContainerEdit');
+					const editRoleHidden = document.getElementById('edit_role_hidden');
+
+					function populateEditRoles(departmentId, selectedRole) {
+						const selectedOption = [...editDeptSelect.options].find(opt => opt.value === departmentId);
+						if (!selectedOption) return;
+
+						const rolesData = selectedOption.getAttribute('data-roles');
+						handleRoleDisplay(rolesData, editRoleContainer, editRoleHidden);
+
+						// Delay setting selected role to ensure dropdown is built
+						setTimeout(() => {
+							const dropdown = document.getElementById('role_display');
+							if (dropdown && dropdown.tagName === 'SELECT') {
+								dropdown.value = selectedRole;
+								editRoleHidden.value = selectedRole;
+							}
+						}, 100);
+					}
+
+					document.querySelectorAll('.edit-btn').forEach(button => {
+						button.addEventListener('click', () => {
+							const userId = button.getAttribute('data-user-id');
+							const email = button.getAttribute('data-user-email');
+							const role = button.getAttribute('data-user-role');
+							const departmentId = button.getAttribute('data-user-department-id');
+
+							document.getElementById('userIdInput').value = userId;
+							document.getElementById('adminEmail').value = email;
+
+							// Set department and trigger population
+							editDeptSelect.value = departmentId;
+							populateEditRoles(departmentId, role);
+
+							document.getElementById('editAdminForm').action = `/edit-admin/${userId}/`;
+						});
+					});
+
+					// Also handle change on edit department
+					if (editDeptSelect) {
+						editDeptSelect.addEventListener('change', function () {
+							const departmentId = this.value;
+							populateEditRoles(departmentId, '');
+						});
+					}
+
+					// Delete modal populate
+					document.querySelectorAll('.delete-btn').forEach(button => {
+						button.addEventListener('click', () => {
+							const userId = button.getAttribute('data-user-id');
+							const email = button.getAttribute('data-user-email');
+
+							document.querySelector('#deleteAdminModal #userIdInput').value = userId;
+							document.querySelector('#deleteAdminModal #adminEmail').value = email;
+
+							// Update form action
+							document.getElementById('deleteAdminForm').action = `/delete-admin/${userId}/`;
+						});
+					});
+				});
+			</script>
+		</div>
+	</div>
+	{% include 'base/includes/footer.html' %}
+</body>

@@ -1,0 +1,9 @@
+{% extends 'base/base.html' %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h1 class="display-4 text-secondary">400 - Bad Request</h1>
+    <p>Your request was invalid or could not be processed. Please check and try again.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary">Back to Home</a>
+</div>
+{% endblock %}

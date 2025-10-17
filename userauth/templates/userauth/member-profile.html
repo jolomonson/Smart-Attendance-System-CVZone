@@ -1,0 +1,219 @@
+{% extends 'member/base.html' %}
+{% load static %}
+{% block content %}
+<!-- Page Wrapper -->
+<div class="page-wrapper">
+	<div class="content">
+		<div class="row">
+			<div class="col-xl-4 theiaStickySidebar">
+				<!-- Member data card -->
+				<div class="card card-bg-1">
+					<div class="card-body p-0">
+						<span class="avatar avatar-xl avatar-rounded border border-2 border-white m-auto d-flex mb-2">
+							{% if user.face_image %}
+							<img src="{{ user.face_image.url }}" class="w-auto h-auto" alt="Img">
+							{% else %}
+							<img src="#"
+								class="w-auto h-auto" alt="Img">
+							{% endif %}
+						</span>
+						<br>
+						<div class="text-center px-3 pb-3 border-bottom">
+							<div class="mb-3">
+								<h5 class="d-flex align-items-center justify-content-center mb-1">
+									{{ user.first_name }} {{ user.last_name }}
+									<i class="ti ti-discount-check-filled text-success ms-1"></i>
+								</h5>
+								<span class="badge badge-soft-dark fw-medium me-2 text-center">
+									<i class="ti ti-point-filled me-1"></i>{{ user.username }}
+								</span>
+							</div>
+						</div>
+						<div class="p-3 border-bottom">
+							<div class="d-flex align-items-center justify-content-between mb-2">
+								<h6>Basic information</h6>
+							</div>
+							<div class="d-flex align-items-center justify-content-between mb-2">
+								<span class="d-inline-flex align-items-center">
+									<i class="ti ti-mail-check me-2"></i> Email
+								</span>
+								<a href="javascript:void(0);" class="text-info d-inline-flex align-items-center">
+									<span>{{ user.email }}</span><i class="ti ti-copy text-dark ms-2"></i>
+								</a>
+							</div>
+							<div class="d-flex align-items-center justify-content-between mb-2">
+								<span class="d-inline-flex align-items-center">
+									<i class="ti ti-gender-male me-2"></i> Gender
+								</span>
+								<p class="text-dark text-end">{{ user.gender }}</p>
+							</div>
+							<div class="d-flex align-items-center justify-content-between">
+								<span class="d-inline-flex align-items-center">
+									<i class="ti ti-map-pin-check me-2"></i> Age Range
+								</span>
+								<p class="text-dark text-end">{{ member.age_range }}</p>
+							</div>
+						</div>
+						<div class="p-3 border-bottom">
+							<div class="d-flex align-items-center justify-content-between mb-2">
+								<h6>Address Information</h6>
+							</div>
+							<div class="d-flex align-items-center justify-content-between mb-2">
+								<span class="d-inline-flex align-items-center">
+									<i class="ti ti-calendar-x me-2"></i> Address Line
+								</span>
+								<p class="text-dark text-end">{{ user.address }}</p>
+							</div>
+							<div class="d-flex align-items-center justify-content-between mb-2">
+								<span class="d-inline-flex align-items-center">
+									<i class="ti ti-gender-male me-2"></i> State
+								</span>
+								<p class="text-dark text-end">{{ user.state }}</p>
+							</div>
+							<div class="d-flex align-items-center justify-content-between mb-2">
+								<span class="d-inline-flex align-items-center">
+									<i class="ti ti-bookmark-plus me-2"></i> City
+								</span>
+								<p class="text-dark text-end">{{ user.city }}</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-xl-8">
+				<div>
+					<div class="tab-content custom-accordion-items">
+						<div class="tab-pane active show" id="bottom-justified-tab1" role="tabpanel">
+							<div class="accordion accordions-items-seperate" id="accordionExample">
+								<div class="accordion-item">
+									<div class="accordion-header" id="headingOne">
+										<div class="accordion-button">
+											<div class="d-flex align-items-center flex-fill">
+												<h5>Edit Member</h5>
+												<a href="#" class="btn btn-sm btn-icon ms-auto"><i
+														class="ti ti-edit"></i></a>
+												<a href="#" class="d-flex align-items-center collapsed collapse-arrow"
+													data-bs-toggle="collapse" data-bs-target="#primaryBorderOne"
+													aria-expanded="false" aria-controls="primaryBorderOne">
+													<i class="ti ti-chevron-down fs-18"></i>
+												</a>
+											</div>
+										</div>
+									</div>
+									<div id="primaryBorderOne" class="accordion-collapse collapse show border-top"
+										aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+										<br>
+										<div class="container">
+											<form action="{% url 'edit-member' %}" method="POST"
+												enctype="multipart/form-data">
+												{% csrf_token %}
+												<h5 class="card-title">Personal Information</h5>
+												<div class="row">
+													<div class="col-md-6">
+														<div class="mb-3">
+															<label class="form-label">First Name</label>
+															<input type="text" class="form-control" name="first_name"
+																value="{{ user.first_name }}">
+														</div>
+														<div class="mb-3">
+															<label class="form-label">Last Name</label>
+															<input type="text" class="form-control" name="last_name"
+																value="{{ user.last_name }}">
+														</div>
+														<div class="col-md-12">
+															<label class="form-label">Age Range</label>
+															<select name="age_range" class="form-control">
+																<option value="">Select</option>
+																{% for range in age_ranges %}
+																<option value="{{ range }}" {% if user.age_range == range %} selected {% endif%}>{{ range }}</option>
+																{% endfor %}
+															</select>
+														</div>
+														<div class="col-md-12">
+															<label class="form-label">Gender</label>
+															<select name="gender" class="form-control">
+																<option value="">Select</option>
+																{% for gender in genders %}
+																<option value="{{ gender }}" {% if user.gender == gender %} selected {% endif%}>{{ gender }}</option>
+																{% endfor %}
+															</select>
+														</div>
+													</div>
+													<div class="col-md-6">
+														<div class="col-md-12">
+															<label class="form-label">Username</label>
+															<input type="text" class="form-control" value="{{ user.username }}" disabled>
+														</div>
+														<div class="col-md-12">
+															<label class="form-label">Email</label>
+															<input type="email" class="form-control" value="{{ user.email }}" disabled>
+														</div>
+													</div>
+												</div>
+												<br>
+												<h5 class="card-title">Address Information</h5>
+												<div class="row">
+													<div class="col-md-6">
+														<div class="mb-3">
+															<label class="form-label">Address Line</label>
+															<input type="text" class="form-control" name="address"
+																value="{{ user.address }}">
+														</div>
+														<div class="mb-3">
+															<label class="form-label">City</label>
+															<input type="text" class="form-control" name="city"
+																value="{{ user.city }}">
+														</div>
+													</div>
+													<div class="col-md-6">
+														<div class="mb-3">
+															<label class="form-label">State</label>
+															<input type="text" class="form-control" name="state"
+																value="{{ user.state }}">
+														</div>
+													</div>
+												</div>
+
+												<!-- Change Password -->
+												<div class="card mb-4 p-4">
+													<h6 class="mb-3 fw-bold">Change Password</h6>
+													<div class="row g-3">
+														<div class="col-md-4 position-relative">
+															<label class="form-label">Current Password</label>
+															<input type="password" name="current_password"
+																class="pass-input form-control">
+															<span class="ti toggle-password ti-eye-off"></span>
+														</div>
+														<div class="col-md-4 position-relative">
+															<label class="form-label">New Password</label>
+															<input type="password" name="new_password"
+																class="pass-input form-control">
+															<span class="ti toggle-password ti-eye-off"></span>
+														</div>
+														<div class="col-md-4 position-relative">
+															<label class="form-label">Confirm Password</label>
+															<input type="password" name="confirm_password"
+																class="pass-input form-control">
+															<span class="ti toggle-password ti-eye-off"></span>
+														</div>
+													</div>
+												</div>
+
+												<div class="text-end">
+													<button type="submit" class="btn btn-primary">Submit</button>
+												</div>
+											</form>
+										</div>
+										<br>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- /Page Wrapper -->
+{% endblock %}

@@ -1,0 +1,60 @@
+<div class="custom-datatable-filter table-responsive">
+    <table class="table datatable">
+        <thead class="thead-light">
+            <tr>
+                <th>Date</th>
+                <th>Member Name</th>
+                <th>Time In</th>
+                <th>Gender</th>
+                <th>Emotion</th>
+                <th>Detected Face</th>
+                <th>Face Detections</th>
+                <th>Distance</th>
+                <th>Role</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attendance in attendances %}
+            <tr>
+                <td>{{ attendance.date|date:"d M Y" }}</td>
+                <td>{{ attendance.member.first_name }} {{ attendance.member.last_name }}</td>
+                <td>{{ attendance.time|time:"h:i:s A" }}</td>
+                <td>{{ attendance.gender }}</td>
+                <td>{{ attendance.recognized_emotion|default:"-" }}</td>
+                <td>
+                    {% if export_mode %}
+                    {% if attendance.absolute_face_roi_path %}
+                    <img src="file://{{ attendance.absolute_face_roi_path }}" width="50" height="50" />
+                    {% else %}
+                    -
+                    {% endif %}
+                    {% else %}
+                    {% if attendance.face_roi %}
+                    <img src="{{ attendance.face_roi.url }}" class="img-thumbnail"
+                        style="width: 50px; height: 50px; border-radius: 50%;" />
+                    {% else %}
+                    -
+                    {% endif %}
+                    {% endif %}
+
+                </td>
+                <td>{{ attendance.face_detections }}</td>
+                <td>
+                    {% if attendance.distance %}
+                    <span class="badge badge-success d-inline-flex align-items-center">
+                        <i class="ti ti-clock-hour-11 me-1"></i>{{ attendance.distance|floatformat:2 }}
+                    </span>
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <td>{{ attendance.role }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9" class="text-center">No attendance records found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

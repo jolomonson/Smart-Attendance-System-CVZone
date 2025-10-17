@@ -1,0 +1,14 @@
+# Prevent large files from going into the slug
+*.pyc
+__pycache__/
+*.log
+*.sqlite3
+/media/
+*.mp4
+*.jpg
+*.png
+*.zip
+node_modules/
+venv/
+env/
+sas-env/
